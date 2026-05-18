@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>FitTrack – Fitness Tracking System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root{--gd:#0D6E4F;--gb:#00C88C;--og:#F5A623;--rd:#FF6B6B;--bl:#4FC3F7;
+  --bg:#08121E;--bg2:#0F1E2E;--c1:#142032;--c2:#1C2D40;
+  --br:rgba(0,200,140,.13);--tx:#E8F4F1;--tm:#7A9BB0;--td:#3A5468;--r:18px;--rs:12px;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans',sans-serif;color:var(--tx);}
+#app{height:100dvh;display:flex;flex-direction:column;max-width:430px;margin:0 auto;overflow:hidden;}
+
+/* SCREENS */
+.screen{position:fixed;inset:0;max-width:430px;margin:0 auto;z-index:200;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;overflow-y:auto;}
+.screen.hidden{display:none!important;}
+
+/* AUTH */
+.alogo{width:66px;height:66px;background:linear-gradient(135deg,var(--gd),var(--gb));border-radius:20px;
+  display:flex;align-items:center;justify-content:center;margin-bottom:14px;box-shadow:0 0 40px rgba(0,200,140,.3);flex-shrink:0;}
+.atitle{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;}
+.asub{font-size:12px;color:var(--tm);margin:4px 0 20px;text-align:center;}
+.atabs{display:flex;background:var(--c1);border-radius:13px;padding:4px;width:100%;margin-bottom:17px;}
+.atab{flex:1;text-align:center;padding:9px;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;color:var(--td);transition:all .2s;}
+.atab.on{background:var(--gd);color:var(--tx);}
+.af{width:100%;display:none;} .af.on{display:block;}
+.fld{margin-bottom:11px;}
+.fld label{font-size:11px;color:var(--tm);font-weight:600;display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px;}
+.inp{width:100%;background:var(--c2);border:1.5px solid var(--br);border-radius:var(--rs);padding:11px 13px;
+  color:var(--tx);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s;}
+.inp:focus{border-color:var(--gb);}
+.inp option{background:var(--c2);}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.bp{width:100%;background:linear-gradient(135deg,var(--gd),var(--gb));border:none;border-radius:var(--rs);
+  padding:13px;color:#fff;font-size:15px;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;margin-top:5px;}
+.bp:active{opacity:.85;transform:scale(.98);}
+.bdemo{width:100%;background:transparent;border:1.5px dashed rgba(0,200,140,.35);border-radius:var(--rs);
+  padding:10px;color:var(--gb);font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;margin-top:7px;}
+.bs{background:var(--c2);border:1.5px solid var(--br);border-radius:var(--rs);padding:9px 14px;
+  color:var(--tx);font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;}
+.aerr{color:var(--rd);font-size:12px;margin-top:7px;padding:8px 10px;background:rgba(255,107,107,.1);border-radius:8px;display:none;}
+
+/* NAV */
+#nav{height:64px;background:var(--c1);border-top:1px solid var(--br);display:none;
+  align-items:center;justify-content:space-around;padding-bottom:4px;flex-shrink:0;}
+.ni{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;flex:1;padding:7px 4px;}
+.ni svg{width:22px;height:22px;}
+.ni span{font-size:10px;font-weight:600;color:var(--td);}
+.ni.on span{color:var(--gb);}
+
+/* PAGES */
+#pgc{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:72px;}
+#pgc::-webkit-scrollbar{display:none;}
+.pg{display:none;padding:17px 14px;animation:fi .25s ease;} .pg.on{display:block;}
+@keyframes fi{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.card{background:var(--c1);border-radius:var(--r);padding:16px;margin-bottom:12px;border:1px solid var(--br);}
+.ct{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--tm);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;}
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.pt{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;}
+
+/* HOME STATS */
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.sc{background:var(--c1);border-radius:var(--r);padding:14px;border:1px solid var(--br);}
+.sv{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin:5px 0 3px;}
+.sl{font-size:11px;color:var(--tm);}
+.spr{height:4px;background:var(--c2);border-radius:4px;margin-top:8px;overflow:hidden;}
+.sbar{height:100%;border-radius:4px;transition:width .5s ease;}
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;}
+.qab{background:var(--c1);border-radius:var(--rs);padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;border:1px solid var(--br);}
+.qab:active{transform:scale(.93);}
+.rw{display:flex;align-items:center;gap:14px;}
+.gr{display:flex;align-items:center;gap:6px;font-size:12px;margin-bottom:5px;}
+.gd{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.gp{margin-left:auto;font-weight:700;font-size:12px;}
+
+/* GOOGLE FIT CARD */
+.gcard{border-radius:var(--r);padding:18px;margin-bottom:12px;border:1.5px solid rgba(0,200,140,.2);
+  background:linear-gradient(135deg,#0c1d2e,#0e2219);position:relative;overflow:hidden;}
+.gcard::before{content:'';position:absolute;top:-30px;right:-30px;width:100px;height:100px;
+  background:radial-gradient(circle,rgba(0,200,140,.12) 0%,transparent 70%);}
+.gbadge{display:inline-flex;align-items:center;gap:5px;background:rgba(0,200,140,.1);
+  border:1px solid rgba(0,200,140,.22);border-radius:20px;padding:3px 11px;font-size:11px;font-weight:700;color:var(--gb);margin-bottom:11px;}
+.gdot{width:6px;height:6px;background:var(--gb);border-radius:50%;}
+.gdot.pulse{animation:dp 1s infinite;}
+@keyframes dp{0%,100%{opacity:1;}50%{opacity:.2;}}
+.bign{font-family:'Syne',sans-serif;font-size:60px;font-weight:800;color:var(--tx);line-height:1;text-align:center;}
+.bign.bump{animation:bmp .18s ease;}
+@keyframes bmp{0%,100%{transform:scale(1);}50%{transform:scale(1.08);}}
+.mr3{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:7px;margin:12px 0;}
+.m3{background:rgba(255,255,255,.05);border-radius:10px;padding:10px 6px;text-align:center;}
+.m3v{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;}
+.m3l{font-size:10px;color:var(--tm);margin-top:2px;}
+.gbtn{width:100%;border:none;border-radius:var(--rs);padding:12px;font-size:14px;font-weight:700;
+  font-family:'DM Sans',sans-serif;cursor:pointer;margin-bottom:7px;display:flex;align-items:center;justify-content:center;gap:8px;}
+.gbtn:last-child{margin-bottom:0;}
+.gbtn.google{background:linear-gradient(135deg,#1a73e8,#0d47a1);color:#fff;}
+.gbtn.sync{background:linear-gradient(135deg,var(--gd),var(--gb));color:#fff;}
+.gbtn.blue{background:rgba(79,195,247,.1);border:1.5px solid rgba(79,195,247,.25);color:var(--bl);}
+.gbtn.danger{background:rgba(255,107,107,.1);border:1.5px solid rgba(255,107,107,.25);color:var(--rd);}
+.gst{font-size:11px;text-align:center;margin-top:8px;color:var(--tm);line-height:1.6;}
+.gst.ok{color:var(--gb);} .gst.warn{color:var(--og);} .gst.err{color:var(--rd);}
+.devrow{display:flex;align-items:center;gap:10px;background:rgba(0,200,140,.07);
+  border:1px solid rgba(0,200,140,.16);border-radius:11px;padding:10px;margin-bottom:12px;}
+.spin{display:inline-block;animation:spin 1s linear infinite;}
+@keyframes spin{from{transform:rotate(0);}to{transform:rotate(360deg);}}
+
+/* MANUAL STEPS */
+.sbig{font-family:'Syne',sans-serif;font-size:48px;font-weight:800;color:var(--gb);line-height:1;text-align:center;}
+.stbtn{flex:1;background:var(--c2);border-radius:var(--rs);padding:10px;font-size:13px;font-weight:700;
+  color:var(--tx);border:1px solid var(--br);cursor:pointer;font-family:'Syne',sans-serif;}
+
+/* WORKOUTS */
+.wtg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:13px;}
+.wtc{background:var(--c1);border-radius:var(--r);padding:12px;border:1.5px solid var(--br);cursor:pointer;text-align:center;}
+.wtc.sel{border-color:var(--gb);background:rgba(0,200,140,.08);}
+.hi{display:flex;align-items:center;gap:10px;background:var(--c1);border-radius:var(--rs);padding:11px;border:1px solid var(--br);margin-bottom:7px;}
+.hem{font-size:19px;width:38px;height:38px;background:var(--c2);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sw{margin:8px 0;}
+.sw input[type=range]{width:100%;-webkit-appearance:none;height:6px;border-radius:3px;background:var(--c2);outline:none;}
+.sw input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--gb);cursor:pointer;}
+.sv2{text-align:right;font-family:'Syne',sans-serif;font-size:17px;font-weight:800;color:var(--gb);margin-top:3px;}
+
+/* NUTRITION */
+.fi{display:flex;align-items:center;justify-content:space-between;background:var(--c2);border-radius:9px;padding:9px 11px;margin-bottom:5px;}
+.fadd{background:var(--gd);border-radius:6px;padding:4px 9px;font-size:11px;font-weight:700;color:#fff;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;}
+.mrow{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.mn{font-size:12px;font-weight:600;width:68px;}
+.mbw{flex:1;height:6px;background:var(--c2);border-radius:3px;overflow:hidden;}
+.mb{height:100%;border-radius:3px;transition:width .4s;}
+.wdots{display:flex;gap:7px;flex-wrap:wrap;}
+.wdot{width:34px;height:34px;border-radius:50%;border:2px solid var(--bl);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;opacity:.3;}
+.wdot.on{opacity:1;background:rgba(79,195,247,.15);}
+
+/* BMI */
+.bmin{font-family:'Syne',sans-serif;font-size:46px;font-weight:800;line-height:1;text-align:center;}
+.bmis{font-size:12px;font-weight:600;padding:5px 14px;border-radius:20px;display:inline-block;margin-top:4px;}
+.bmis.uw{background:rgba(79,195,247,.15);color:var(--bl);}
+.bmis.nw{background:rgba(0,200,140,.15);color:var(--gb);}
+.bmis.ow{background:rgba(245,166,35,.15);color:var(--og);}
+.bmis.ob{background:rgba(255,107,107,.15);color:var(--rd);}
+.bscale{display:flex;border-radius:6px;overflow:hidden;height:8px;margin:13px 0 5px;}
+.bs1{flex:1;background:var(--bl);}.bs2{flex:1;background:var(--gb);}
+.bs3{flex:1;background:var(--og);}.bs4{flex:1;background:var(--rd);}
+.bptr{position:relative;height:12px;margin-top:3px;}
+.bptr div{position:absolute;width:2px;height:11px;background:var(--tx);border-radius:2px;transition:left .4s;transform:translateX(-50%);}
+.rg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;}
+.rs{background:var(--c1);border-radius:var(--rs);padding:11px 8px;text-align:center;border:1px solid var(--br);}
+.rv{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;}
+.rl{font-size:10px;color:var(--tm);margin-top:2px;}
+.chc{position:relative;height:185px;margin:6px 0;}
+.ptabs{display:flex;gap:6px;margin-bottom:11px;}
+.ptab{padding:5px 13px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;background:var(--c2);color:var(--tm);border:none;font-family:'DM Sans',sans-serif;}
+.ptab.on{background:var(--gd);color:var(--tx);}
+
+/* PROFILE */
+.pav{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--gd),var(--gb));
+  display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;color:#fff;
+  margin:0 auto 10px;border:3px solid var(--gb);font-family:'Syne',sans-serif;overflow:hidden;}
+.pav img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.badge{padding:4px 10px;border-radius:20px;font-size:10px;font-weight:700;}
+.bgn{background:rgba(0,200,140,.15);color:var(--gb);}
+.bon{background:rgba(245,166,35,.15);color:var(--og);}
+.bbl{background:rgba(79,195,247,.15);color:var(--bl);}
+.srow{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--br);}
+.srow:last-child{border-bottom:none;}
+.tog{width:44px;height:24px;background:var(--c2);border-radius:12px;position:relative;cursor:pointer;transition:background .2s;}
+.tog.on{background:var(--gd);}
+.tog::after{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:var(--tx);top:3px;left:3px;transition:left .2s;}
+.tog.on::after{left:23px;}
+
+/* SETUP STEPS */
+.step{display:flex;align-items:flex-start;gap:11px;padding:10px;background:rgba(0,0,0,.2);border-radius:10px;margin-bottom:8px;}
+.stn{width:24px;height:24px;border-radius:50%;background:var(--gd);color:#fff;font-size:11px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'Syne',sans-serif;}
+.stx{font-size:12px;color:var(--tm);line-height:1.7;}
+.stx strong{color:var(--tx);}
+.stx code{background:rgba(0,200,140,.1);color:var(--gb);padding:1px 5px;border-radius:4px;font-size:11px;}
+
+/* MODAL */
+.mo{position:fixed;inset:0;max-width:430px;margin:0 auto;background:rgba(0,0,0,.74);z-index:300;
+  display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .3s;}
+.mo.on{opacity:1;pointer-events:all;}
+.md{background:var(--bg2);border-radius:22px 22px 0 0;padding:20px 17px 32px;width:100%;max-height:90vh;
+  overflow-y:auto;transform:translateY(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);border-top:1px solid var(--br);}
+.mo.on .md{transform:translateY(0);}
+.mh{width:36px;height:4px;background:var(--c2);border-radius:4px;margin:0 auto 17px;}
+.mt{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;margin-bottom:14px;}
+
+/* TOAST */
+#toast{position:fixed;top:18px;left:50%;transform:translateX(-50%) translateY(-90px);
+  background:var(--gd);color:#fff;padding:10px 20px;border-radius:26px;font-size:13px;font-weight:600;
+  z-index:9999;transition:transform .3s;white-space:nowrap;pointer-events:none;}
+#toast.on{transform:translateX(-50%) translateY(0);}
+.es{text-align:center;padding:26px 14px;color:var(--tm);}
+.es .ei{font-size:38px;margin-bottom:7px;}
+
+/* SYNC PROGRESS */
+.sync-progress{background:rgba(0,200,140,.05);border:1px solid rgba(0,200,140,.15);border-radius:12px;padding:14px;margin-top:10px;}
+.sync-row{display:flex;align-items:center;justify-content:space-between;padding:5px 0;font-size:13px;}
+.sync-val{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ══ AUTH SCREEN ══ -->
+<div class="screen" id="screen-auth">
+  <div class="alogo">
+    <svg width="34" height="34" viewBox="0 0 38 38" fill="none">
+      <path d="M19 4C10.716 4 4 10.716 4 19C4 27.284 10.716 34 19 34C27.284 34 34 27.284 34 19" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M26 4H34V12" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M19 12V19L23 23" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M34 4L22 16" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div class="atitle">FitTrack</div>
+  <div class="asub">JKUAT · Brenda Nkirote · HDB212-0290/2022</div>
+  <div class="atabs" style="width:100%">
+    <div class="atab on" id="tab-li">Log In</div>
+    <div class="atab" id="tab-reg">Sign Up</div>
+  </div>
+  <div class="af on" id="f-li" style="width:100%">
+    <div class="fld"><label>Email</label><input type="email" id="li-email" class="inp" placeholder="brenda@email.com" autocomplete="email"></div>
+    <div class="fld"><label>Password</label><input type="password" id="li-pass" class="inp" placeholder="••••••••" autocomplete="current-password"></div>
+    <button class="bp" id="btn-li">Log In</button>
+    <button class="bdemo" id="btn-demo">✨ Try Demo Account</button>
+    <div class="aerr" id="li-err"></div>
+  </div>
+  <div class="af" id="f-reg" style="width:100%">
+    <div class="fld"><label>Full Name</label><input type="text" id="r-name" class="inp" placeholder="Brenda Nkirote"></div>
+    <div class="fld"><label>Email</label><input type="email" id="r-email" class="inp" placeholder="brenda@email.com"></div>
+    <div class="fld"><label>Password (min 4 chars)</label><input type="password" id="r-pass" class="inp" placeholder="brenda123"></div>
+    <div class="g2">
+      <div class="fld"><label>Age</label><input type="number" id="r-age" class="inp" placeholder="22"></div>
+      <div class="fld"><label>Gender</label><select id="r-gender" class="inp"><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option></select></div>
+    </div>
+    <div class="g2">
+      <div class="fld"><label>Weight kg</label><input type="number" id="r-wt" class="inp" placeholder="60"></div>
+      <div class="fld"><label>Height cm</label><input type="number" id="r-ht" class="inp" placeholder="165"></div>
+    </div>
+    <div class="fld"><label>Fitness Goal</label>
+      <select id="r-goal" class="inp"><option value="lose">Lose Weight</option><option value="maintain">Maintain Weight</option><option value="gain">Gain Muscle</option><option value="endurance">Build Endurance</option></select>
+    </div>
+    <button class="bp" id="btn-reg">Create Account</button>
+    <div class="aerr" id="reg-err"></div>
+  </div>
+</div>
+
+<!-- ══ MAIN APP ══ -->
+<div id="pgc">
+
+  <!-- HOME -->
+  <div class="pg on" id="pg-home">
+    <div class="ph">
+      <div><div id="greet" style="font-size:12px;color:var(--tm)">Good morning 👋</div>
+        <div style="font-family:Syne,sans-serif;font-size:21px;font-weight:800" id="dname">Brenda</div></div>
+      <div style="display:flex;align-items:center;gap:7px">
+        <div style="background:linear-gradient(135deg,#F5A623,#FF6B6B);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;color:#fff" id="str-b">🔥 0 days</div>
+        <div id="davatar" style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--gd),var(--gb));display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;font-weight:800;color:#fff;font-family:Syne,sans-serif;overflow:hidden">B</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ct">Today's Progress</div>
+      <div class="rw">
+        <svg width="92" height="92" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="40" fill="none" stroke="var(--c2)" stroke-width="10"/>
+          <circle cx="50" cy="50" r="40" fill="none" stroke="var(--gb)" stroke-width="10" stroke-linecap="round"
+            stroke-dasharray="251.2" id="ring" stroke-dashoffset="251.2" transform="rotate(-90 50 50)" style="transition:stroke-dashoffset .8s ease"/>
+          <text x="50" y="47" text-anchor="middle" fill="var(--tx)" font-family="Syne" font-weight="800" font-size="15" id="ringpct">0%</text>
+          <text x="50" y="59" text-anchor="middle" fill="var(--tm)" font-size="9">GOAL</text>
+        </svg>
+        <div style="flex:1">
+          <div class="gr"><div class="gd" style="background:var(--gb)"></div><span>Steps</span><span class="gp" id="gp-s">0%</span></div>
+          <div class="gr"><div class="gd" style="background:var(--og)"></div><span>Calories</span><span class="gp" id="gp-c">0%</span></div>
+          <div class="gr"><div class="gd" style="background:var(--bl)"></div><span>Water</span><span class="gp" id="gp-w">0%</span></div>
+          <button class="bp" id="btn-log-h" style="margin-top:10px;padding:9px;font-size:12px">+ Log Activity</button>
+        </div>
+      </div>
+    </div>
+    <div class="sg">
+      <div class="sc"><div style="font-size:19px;margin-bottom:4px">👟</div><div class="sv" id="h-steps">0</div><div class="sl">Steps today</div><div class="spr"><div class="sbar" id="hb-s" style="width:0%;background:var(--gb)"></div></div></div>
+      <div class="sc"><div style="font-size:19px;margin-bottom:4px">🔥</div><div class="sv" id="h-cal">0</div><div class="sl">Kcal burned</div><div class="spr"><div class="sbar" id="hb-c" style="width:0%;background:var(--og)"></div></div></div>
+      <div class="sc"><div style="font-size:19px;margin-bottom:4px">💧</div><div class="sv" id="h-water">0/8</div><div class="sl">Water glasses</div><div class="spr"><div class="sbar" id="hb-w" style="width:0%;background:var(--bl)"></div></div></div>
+      <div class="sc"><div style="font-size:19px;margin-bottom:4px">❤️</div><div class="sv" id="h-hr">–</div><div class="sl">Heart rate</div><div class="spr"><div class="sbar" id="hb-b" style="width:50%;background:var(--rd)"></div></div></div>
+    </div>
+    <div style="font-family:Syne,sans-serif;font-size:11px;font-weight:700;color:var(--tm);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Quick Actions</div>
+    <div class="qa">
+      <div class="qab" id="qa-sync"><div style="font-size:20px">🔄</div><div style="font-size:9px;font-weight:600;color:var(--tm);text-align:center">Sync Fit</div></div>
+      <div class="qab" id="qa-w"><div style="font-size:20px">🏋️</div><div style="font-size:9px;font-weight:600;color:var(--tm)">Workout</div></div>
+      <div class="qab" id="qa-m"><div style="font-size:20px">🥗</div><div style="font-size:9px;font-weight:600;color:var(--tm)">Meal</div></div>
+      <div class="qab" id="qa-p"><div style="font-size:20px">📊</div><div style="font-size:9px;font-weight:600;color:var(--tm)">Progress</div></div>
+    </div>
+    <div class="card"><div class="ct">Today's Workouts</div><div id="h-wkt"><div class="es"><div class="ei">🏃</div><p>No workouts yet.</p></div></div></div>
+    <div class="card"><div class="ct">💡 Tip</div><div id="tip" style="font-size:12px;color:var(--tm);line-height:1.7;white-space:pre-line"></div></div>
+  </div>
+
+  <!-- ACTIVITY -->
+  <div class="pg" id="pg-activity">
+    <div class="ph"><div class="pt">Activity</div><button class="bs" id="btn-log-act">+ Log</button></div>
+
+    <!-- ★ GOOGLE FIT AUTO-SYNC CARD ★ -->
+    <div class="gcard">
+      <div class="gbadge"><div class="gdot" id="gdot"></div><span id="gbadge">GOOGLE FIT SYNC</span></div>
+
+      <!-- Not connected -->
+      <div id="gfit-off">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+          <svg width="44" height="44" viewBox="0 0 24 24" style="flex-shrink:0">
+            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+          </svg>
+          <div>
+            <div style="font-family:Syne,sans-serif;font-size:15px;font-weight:800">Auto-Sync from Mi Fitness</div>
+            <div style="font-size:11px;color:var(--tm);margin-top:3px;line-height:1.5">Mi Band 9 → Mi Fitness → Google Fit → FitTrack<br>One tap — fully automatic</div>
+          </div>
+        </div>
+        <a href="/api/google/connect" class="gbtn google" id="btn-gfit-connect" style="text-decoration:none">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#fff"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#fff"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#fff"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#fff"/></svg>
+          Sign In with Google &amp; Connect
+        </a>
+        <button class="gbtn blue" id="btn-setup-help">⚙️ Setup Guide (How to get Client ID)</button>
+        <div class="gst" id="gst">Sign in with Google to automatically sync steps from Mi Fitness via Google Fit.</div>
+      </div>
+
+      <!-- Connected -->
+      <div id="gfit-on" style="display:none">
+        <div class="devrow">
+          <svg width="26" height="26" viewBox="0 0 24 24" style="flex-shrink:0">
+            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+          </svg>
+          <div style="flex:1">
+            <div id="gfit-name" style="font-weight:700;font-size:13px">Google Fit</div>
+            <div style="font-size:10px;color:var(--gb);margin-top:1px">🟢 Connected · Auto-sync ready</div>
+          </div>
+          <button class="gbtn danger" id="btn-gfit-disc" style="width:auto;padding:6px 12px;font-size:11px;margin:0">Sign Out</button>
+        </div>
+
+        <div class="bign" id="live-n">0</div>
+        <div style="text-align:center;font-size:11px;color:var(--tm);margin-top:2px;margin-bottom:12px">steps today · from Google Fit</div>
+
+        <div class="mr3">
+          <div class="m3"><div class="m3v" id="live-dist">0.0</div><div class="m3l">km</div></div>
+          <div class="m3"><div class="m3v" id="live-cal">0</div><div class="m3l">kcal</div></div>
+          <div class="m3"><div class="m3v" id="live-hr">–</div><div class="m3l">bpm ❤️</div></div>
+          <div class="m3"><div class="m3v" id="live-sync">–</div><div class="m3l">last sync</div></div>
+        </div>
+
+        <button class="gbtn sync" id="btn-gfit-sync">🔄 Sync Steps Now from Google Fit</button>
+        <div class="gst ok" id="gst2">Connected ✅ — tap Sync to pull latest steps from Mi Fitness</div>
+      </div>
+    </div>
+
+    <!-- Manual Steps -->
+    <div class="card">
+      <div class="ct">Manual Step Entry</div>
+      <div style="text-align:center;padding:8px 0 5px"><div class="sbig" id="steps-disp">0</div><div style="font-size:11px;color:var(--tm);margin-top:2px">Total Steps Today</div></div>
+      <div style="display:flex;gap:8px;margin-bottom:11px">
+        <button class="stbtn" data-add="500">+500</button>
+        <button class="stbtn" data-add="1000">+1000</button>
+        <button class="stbtn" data-add="2000">+2000</button>
+      </div>
+      <div class="sw"><input type="range" min="0" max="20000" id="steps-sl"><div class="sv2" id="steps-sl-lbl">0 steps</div></div>
+      <button class="bp" id="btn-save-steps">Save Steps ✓</button>
+    </div>
+
+    <div style="font-family:Syne,sans-serif;font-size:11px;font-weight:700;color:var(--tm);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Log a Workout</div>
+    <div class="wtg" id="wt-grid"></div>
+    <div class="card" id="wkt-form" style="display:none">
+      <div class="ct">Workout Details</div>
+      <div class="fld"><label>Duration (min)</label><div class="sw"><input type="range" min="5" max="120" value="30" id="dur-sl"><div class="sv2" id="dur-lbl">30 min</div></div></div>
+      <div class="fld"><label>Intensity</label><select id="int-sel" class="inp"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></div>
+      <div style="background:var(--c2);border-radius:10px;padding:11px;margin-bottom:11px;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:12px;color:var(--tm)">Est. Calories</span>
+        <span id="cal-prev" style="font-family:Syne;font-size:19px;font-weight:800;color:var(--og)">0 kcal</span>
+      </div>
+      <div style="display:flex;gap:8px"><button class="bs" id="btn-cancel-w">Cancel</button><button class="bp" id="btn-save-w" style="flex:2">Save Workout 💪</button></div>
+    </div>
+    <div style="font-family:Syne,sans-serif;font-size:11px;font-weight:700;color:var(--tm);text-transform:uppercase;letter-spacing:.5px;margin:11px 0 8px">History</div>
+    <div id="hist"></div>
+  </div>
+
+  <!-- NUTRITION -->
+  <div class="pg" id="pg-nutrition">
+    <div class="ph"><div class="pt">Nutrition</div></div>
+    <div class="card">
+      <div class="ct">Calorie Budget</div>
+      <div class="rw">
+        <svg width="84" height="84" viewBox="0 0 90 90">
+          <circle cx="45" cy="45" r="36" fill="none" stroke="var(--c2)" stroke-width="9"/>
+          <circle cx="45" cy="45" r="36" fill="none" stroke="var(--og)" stroke-width="9" stroke-linecap="round"
+            stroke-dasharray="226.2" id="cal-ring" stroke-dashoffset="226.2" transform="rotate(-90 45 45)" style="transition:stroke-dashoffset .6s"/>
+          <text x="45" y="41" text-anchor="middle" fill="var(--tx)" font-family="Syne" font-weight="800" font-size="13" id="ring-eaten">0</text>
+          <text x="45" y="53" text-anchor="middle" fill="var(--tm)" font-size="8">eaten</text>
+        </svg>
+        <div>
+          <div style="font-size:11px;color:var(--tm)">Target</div>
+          <div style="font-family:Syne;font-size:19px;font-weight:800" id="cal-tgt">2000 kcal</div>
+          <div style="font-size:11px;color:var(--tm);margin-top:6px">Remaining</div>
+          <div style="font-family:Syne;font-size:17px;font-weight:800;color:var(--gb)" id="cal-rem">2000 kcal</div>
+        </div>
+      </div>
+      <div style="margin-top:11px">
+        <div class="mrow"><div class="mn">Carbs</div><div class="mbw"><div class="mb" id="carb-b" style="width:0%;background:var(--og)"></div></div><div style="font-size:11px;font-weight:700;width:38px;text-align:right" id="carb-v">0g</div></div>
+        <div class="mrow"><div class="mn">Protein</div><div class="mbw"><div class="mb" id="prot-b" style="width:0%;background:var(--gb)"></div></div><div style="font-size:11px;font-weight:700;width:38px;text-align:right" id="prot-v">0g</div></div>
+        <div class="mrow"><div class="mn">Fat</div><div class="mbw"><div class="mb" id="fat-b" style="width:0%;background:var(--rd)"></div></div><div style="font-size:11px;font-weight:700;width:38px;text-align:right" id="fat-v">0g</div></div>
+      </div>
+    </div>
+    <div class="card"><div class="ct">💧 Water (8 glasses/day)</div><div class="wdots" id="wdots"></div></div>
+    <div class="card"><div class="ct">Log Food</div><input type="text" id="food-s" class="inp" placeholder="Search Kenyan foods…" style="margin-bottom:10px"><div id="food-list" style="max-height:200px;overflow-y:auto"></div></div>
+    <div class="card"><div class="ct">Today's Meals</div><div id="meals"></div></div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="pg" id="pg-progress">
+    <div class="ph"><div class="pt">Progress</div></div>
+    <div class="card">
+      <div class="ct">BMI Calculator</div>
+      <div class="g2" style="margin-bottom:10px">
+        <div class="fld" style="margin:0"><label>Weight kg</label><input type="number" id="bmi-wt" class="inp" placeholder="60"></div>
+        <div class="fld" style="margin:0"><label>Height cm</label><input type="number" id="bmi-ht" class="inp" placeholder="165"></div>
+      </div>
+      <div style="text-align:center;margin:12px 0"><div class="bmin" id="bmi-v">–</div><div class="bmis nw" id="bmi-s">Enter values above</div></div>
+      <div class="bscale"><div class="bs1"></div><div class="bs2"></div><div class="bs3"></div><div class="bs4"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--td)"><span>Under</span><span>Normal</span><span>Over</span><span>Obese</span></div>
+      <div class="bptr"><div id="bmi-ptr" style="left:50%"></div></div>
+    </div>
+    <div class="rg">
+      <div class="rs"><div class="rv" id="rw">0</div><div class="rl">Workouts</div></div>
+      <div class="rs"><div class="rv" id="rss">0</div><div class="rl">Avg Steps</div></div>
+      <div class="rs"><div class="rv" id="rstr">0</div><div class="rl">Streak 🔥</div></div>
+    </div>
+    <div class="card"><div class="ct">Steps History</div><div class="ptabs"><button class="ptab on" id="pt-w">Week</button><button class="ptab" id="pt-m">Month</button></div><div class="chc"><canvas id="sc"></canvas></div></div>
+    <div class="card"><div class="ct">Calories Burned</div><div class="chc"><canvas id="cc"></canvas></div></div>
+    <div class="card"><div class="ct">Workout Breakdown</div><div class="chc" style="height:165px"><canvas id="tc"></canvas></div></div>
+  </div>
+
+  <!-- PROFILE -->
+  <div class="pg" id="pg-profile">
+    <div class="ph"><div class="pt">Profile</div><button class="bs" id="btn-logout">Log Out</button></div>
+    <div class="card" style="text-align:center">
+      <div class="pav" id="pav">B</div>
+      <div style="font-family:Syne;font-size:20px;font-weight:800" id="pname">Brenda</div>
+      <div style="font-size:12px;color:var(--tm);margin-top:3px" id="pemail">brenda@email.com</div>
+      <div style="display:flex;justify-content:center;gap:6px;margin-top:10px;flex-wrap:wrap">
+        <div class="badge bgn" id="b-goal">Lose Weight</div>
+        <div class="badge bon" id="b-str">🔥 0-day streak</div>
+        <div class="badge bbl" id="b-wk">0 workouts</div>
+      </div>
+    </div>
+    <!-- Google Fit Status in profile -->
+    <div class="card">
+      <div class="ct">Google Fit Integration</div>
+      <div id="prof-off"><div style="font-size:12px;color:var(--tm);margin-bottom:10px;line-height:1.7">Connect Google Fit so Mi Fitness steps sync to FitTrack automatically.</div>
+        <a href="/api/google/connect" class="bp" style="text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#1a73e8,#0d47a1)">
+          <svg width="16" height="16" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#fff"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#fff"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#fff"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#fff"/></svg>
+          Sign In with Google Fit
+        </a>
+      </div>
+      <div id="prof-on" style="display:none">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+          <div id="prof-goog-avatar" style="width:36px;height:36px;border-radius:50%;background:var(--c2);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:16px">G</div>
+          <div style="flex:1"><div id="prof-goog-name" style="font-weight:600;font-size:13px">Google Account</div><div style="font-size:10px;color:var(--gb)">✅ Google Fit connected</div></div>
+        </div>
+        <button class="bs" id="btn-prof-disc" style="width:100%">Disconnect Google Fit</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ct">Body Stats</div>
+      <div class="fld"><label>Weight kg</label><input type="number" id="p-wt" class="inp"></div>
+      <div class="fld"><label>Height cm</label><input type="number" id="p-ht" class="inp"></div>
+      <div class="fld"><label>Age</label><input type="number" id="p-age" class="inp"></div>
+      <div class="fld" style="margin:0"><label>Goal</label><select id="p-goal" class="inp"><option value="lose">Lose Weight</option><option value="maintain">Maintain</option><option value="gain">Gain Muscle</option><option value="endurance">Endurance</option></select></div>
+      <button class="bp" id="btn-save-p" style="margin-top:11px">Save Profile ✓</button>
+    </div>
+    <div class="card">
+      <div class="ct">Goals</div>
+      <div class="srow"><div><div style="font-size:13px;font-weight:500">Daily Steps</div><div style="font-size:11px;color:var(--tm)" id="sg-d">10,000</div></div><select id="sg-sel" class="inp" style="width:auto;padding:5px 8px;font-size:12px"><option value="5000">5k</option><option value="8000">8k</option><option value="10000" selected>10k</option><option value="12000">12k</option><option value="15000">15k</option></select></div>
+      <div class="srow"><div><div style="font-size:13px;font-weight:500">Calorie Goal</div><div style="font-size:11px;color:var(--tm)" id="cg-d">2,000 kcal</div></div><select id="cg-sel" class="inp" style="width:auto;padding:5px 8px;font-size:12px"><option value="1500">1500</option><option value="2000" selected>2000</option><option value="2500">2500</option><option value="3000">3000</option></select></div>
+      <div class="srow"><div style="font-size:13px;font-weight:500">Reminders</div><div class="tog" id="remtog"></div></div>
+    </div>
+    <div class="card"><div class="ct">About</div><div style="font-size:12px;color:var(--tm);line-height:1.9"><strong style="color:var(--tx)">FitTrack v2.0</strong> — Final Year Project<br>BSc Business &amp; IT · JKUAT<br><strong style="color:var(--tx)">Brenda Nkirote</strong> · HDB212-0290/2022<br><span style="color:var(--gb)">Mi Band 9 Active · Google Fit Integration</span></div></div>
+  </div>
+
+</div><!-- end pgc -->
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="ni on" id="ni-home"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span>Home</span></div>
+  <div class="ni" id="ni-activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>Activity</span></div>
+  <div class="ni" id="ni-nutrition"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg><span>Nutrition</span></div>
+  <div class="ni" id="ni-progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>Progress</span></div>
+  <div class="ni" id="ni-profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></div>
+</nav>
+
+<!-- LOG WORKOUT MODAL -->
+<div class="mo" id="mo-log">
+  <div class="md">
+    <div class="mh"></div>
+    <div class="mt">Log a Workout</div>
+    <div class="wtg" id="mo-wt-grid"></div>
+    <div id="mo-wdet" style="display:none">
+      <div class="fld"><label>Duration (min)</label><div class="sw"><input type="range" min="5" max="120" value="30" id="mo-dur"><div class="sv2" id="mo-dur-lbl">30 min</div></div></div>
+      <div class="fld"><label>Intensity</label><select id="mo-int" class="inp"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></div>
+      <div style="background:var(--c2);border-radius:10px;padding:11px;margin-bottom:11px;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:12px;color:var(--tm)">Est. Calories</span>
+        <span id="mo-cal-p" style="font-family:Syne;font-size:19px;font-weight:800;color:var(--og)">0 kcal</span>
+      </div>
+      <div style="display:flex;gap:8px"><button class="bs" id="btn-mo-back">← Back</button><button class="bp" id="btn-mo-save" style="flex:2">Save Workout ✓</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- STEPS MODAL -->
+<div class="mo" id="mo-steps">
+  <div class="md">
+    <div class="mh"></div>
+    <div class="mt">Log Steps</div>
+    <div style="text-align:center;padding:8px 0 5px"><div class="sbig" id="mo-sv">0</div><div style="font-size:11px;color:var(--tm);margin-top:2px">Steps Today</div></div>
+    <div style="display:flex;gap:8px;margin-bottom:11px">
+      <button class="stbtn" data-madd="500">+500</button>
+      <button class="stbtn" data-madd="1000">+1000</button>
+      <button class="stbtn" data-madd="2000">+2000</button>
+    </div>
+    <div class="sw"><input type="range" min="0" max="20000" id="mo-ss"><div class="sv2" id="mo-ss-lbl">0 steps</div></div>
+    <button class="bp" id="btn-mo-steps-done">Done ✓</button>
+  </div>
+</div>
+
+<!-- SETUP GUIDE MODAL -->
+<div class="mo" id="mo-setup">
+  <div class="md">
+    <div class="mh"></div>
+    <div class="mt">⚙️ Google Fit Setup Guide</div>
+    <div style="font-size:12px;color:var(--tm);margin-bottom:14px;line-height:1.6">Free one-time setup · takes 5 minutes</div>
+    <div class="step"><div class="stn">1</div><div class="stx">Open your <strong>Mi Fitness app</strong> → Profile → Connected Apps → <strong>Google Fit</strong> → Enable the sync toggle.</div></div>
+    <div class="step"><div class="stn">2</div><div class="stx">Go to <strong>console.cloud.google.com</strong> → sign in with your Google account.</div></div>
+    <div class="step"><div class="stn">3</div><div class="stx">Click <strong>New Project</strong>, name it <code>FitTrack</code>, click Create.</div></div>
+    <div class="step"><div class="stn">4</div><div class="stx"><strong>APIs &amp; Services → Library</strong> → search <code>Fitness API</code> → click Enable.</div></div>
+    <div class="step"><div class="stn">5</div><div class="stx"><strong>OAuth consent screen</strong> → External → fill app name <code>FitTrack</code>, your email → Save. Add yourself as a Test User.</div></div>
+    <div class="step"><div class="stn">6</div><div class="stx"><strong>Credentials → Create Credentials → OAuth 2.0 Client ID</strong> → Web application → Authorised redirect URIs: <code>http://localhost:3000/api/google/callback</code> → Create.</div></div>
+    <div class="step"><div class="stn">7</div><div class="stx">Copy your <strong>Client ID</strong> and <strong>Client Secret</strong>. Open the <code>.env</code> file in the fittrack folder and paste them. Save the file and restart the server (<code>node server.js</code>).</div></div>
+    <div class="step"><div class="stn">8</div><div class="stx">Come back here → tap <strong>Sign In with Google &amp; Connect</strong> → allow permissions → done! ✅</div></div>
+    <button class="bp" id="btn-close-setup" style="margin-top:8px">Got it ✓</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+</div>
+
+<script>
+// ══════════════════════ CLIENT-SIDE STATE ══════════════════════
+var state = {};           // { "2024-01-15": { steps, calories, water, workouts[], meals[] } }
+var goals = { steps:10000, cals:2000 };
+var currentUser = null;
+var gfitConnected = false;
+var selW = null;
+var sC, cC, tC, chartsOk = false;
+
+var WKT = [
+  {id:'run',e:'🏃',n:'Running',c:{low:7,medium:10,high:14}},
+  {id:'walk',e:'🚶',n:'Walking',c:{low:4,medium:5,high:7}},
+  {id:'cycle',e:'🚴',n:'Cycling',c:{low:6,medium:9,high:13}},
+  {id:'swim',e:'🏊',n:'Swimming',c:{low:8,medium:11,high:15}},
+  {id:'gym',e:'🏋️',n:'Gym/Weights',c:{low:5,medium:7,high:10}},
+  {id:'yoga',e:'🧘',n:'Yoga',c:{low:3,medium:4,high:5}},
+  {id:'dance',e:'💃',n:'Dancing',c:{low:5,medium:7,high:9}},
+  {id:'sport',e:'⚽',n:'Sports',c:{low:6,medium:9,high:12}}
+];
+var FOODS = [
+  {n:'Ugali',p:'1 serving',cal:330,cb:72,pr:7,ft:2},
+  {n:'Sukuma Wiki',p:'1 cup',cal:50,cb:8,pr:4,ft:1},
+  {n:'Nyama Choma',p:'100g',cal:290,cb:0,pr:26,ft:20},
+  {n:'Githeri',p:'1 cup',cal:200,cb:35,pr:11,ft:3},
+  {n:'Chapati',p:'1 piece',cal:170,cb:30,pr:5,ft:4},
+  {n:'Pilau',p:'1 serving',cal:380,cb:60,pr:18,ft:8},
+  {n:'Mandazi',p:'2 pcs',cal:200,cb:32,pr:4,ft:7},
+  {n:'Maharagwe',p:'1 cup',cal:215,cb:40,pr:13,ft:1},
+  {n:'Matoke',p:'1 cup',cal:130,cb:34,pr:2,ft:0},
+  {n:'Irio',p:'1 serving',cal:220,cb:40,pr:8,ft:3},
+  {n:'Samosa',p:'1 piece',cal:150,cb:18,pr:5,ft:7},
+  {n:'Chai+Milk',p:'1 cup',cal:80,cb:10,pr:4,ft:3},
+  {n:'Avocado',p:'half',cal:120,cb:6,pr:1,ft:11},
+  {n:'Mango',p:'1 med',cal:90,cb:22,pr:1,ft:0},
+  {n:'Banana',p:'1 med',cal:95,cb:24,pr:1,ft:0},
+  {n:'Boiled Eggs',p:'2 eggs',cal:140,cb:1,pr:12,ft:10},
+  {n:'Tilapia',p:'100g',cal:140,cb:0,pr:26,ft:4},
+  {n:'Omena',p:'1 serving',cal:160,cb:0,pr:22,ft:8},
+  {n:'Uji',p:'1 cup',cal:130,cb:28,pr:4,ft:1}
+];
+
+// ══════════════════════ LOCAL STORAGE ══════════════════════
+function loadLocal() {
+  try { state = JSON.parse(localStorage.getItem('ft_state') || '{}'); } catch(e) { state = {}; }
+  try { goals = JSON.parse(localStorage.getItem('ft_goals') || '{"steps":10000,"cals":2000}'); } catch(e) {}
+}
+function saveLocal() {
+  localStorage.setItem('ft_state', JSON.stringify(state));
+  localStorage.setItem('ft_goals', JSON.stringify(goals));
+}
+function tk() { return new Date().toISOString().slice(0,10); }
+function getTD() {
+  if (!state[tk()]) state[tk()] = { steps:0, calories:0, water:0, workouts:[], meals:[] };
+  return state[tk()];
+}
+function saveTD(d) { state[tk()] = d; saveLocal(); }
+
+function calcStreak() {
+  var n=0, dt=new Date();
+  for (var i=0;i<30;i++) {
+    var k=dt.toISOString().slice(0,10), d=state[k];
+    if (d&&(d.steps>200||(d.workouts&&d.workouts.length))) n++;
+    else if (i>0) break;
+    dt.setDate(dt.getDate()-1);
+  }
+  return n;
+}
+function wktById(id) { return WKT.find(function(w){return w.id===id;})||{e:'🏋️',n:id,c:{low:5,medium:7,high:10}}; }
+
+// ══════════════════════ TOAST / MODAL ══════════════════════
+var _tt;
+function toast(msg,dur){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');clearTimeout(_tt);_tt=setTimeout(function(){t.classList.remove('on');},dur||2800);}
+function openModal(id){document.getElementById(id).classList.add('on');}
+function closeModal(id){document.getElementById(id).classList.remove('on');}
+
+// ══════════════════════ AUTH ══════════════════════
+function showErr(id,msg){var e=document.getElementById(id);e.textContent=msg;e.style.display='block';}
+function hideErr(id){document.getElementById(id).style.display='none';}
+function switchTab(t){
+  document.getElementById('tab-li').classList.toggle('on',t==='li');
+  document.getElementById('tab-reg').classList.toggle('on',t==='reg');
+  document.getElementById('f-li').classList.toggle('on',t==='li');
+  document.getElementById('f-reg').classList.toggle('on',t==='reg');
+}
+
+async function doLogin() {
+  var email=document.getElementById('li-email').value.trim();
+  var pass=document.getElementById('li-pass').value;
+  if(!email||!pass){showErr('li-err','Please enter email and password.');return;}
+  try {
+    var r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pass})});
+    var d=await r.json();
+    if(!d.ok){showErr('li-err',d.error);return;}
+    hideErr('li-err');
+    currentUser=d.user;
+    launchApp();
+  } catch(e){showErr('li-err','Server error. Make sure the server is running.');}
+}
+
+async function demoLogin() {
+  try {
+    // Register demo if needed
+    await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Brenda Nkirote',email:'demo@fittrack.app',password:'demo',age:'22',gender:'female',weight:'60',height:'165',goal:'lose'})});
+    var r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'demo@fittrack.app',password:'demo'})});
+    var d=await r.json();
+    if(!d.ok){showErr('li-err',d.error||'Demo failed');return;}
+    currentUser=d.user;
+    launchApp();
+  } catch(e){showErr('li-err','Server error. Make sure the server is running (node server.js).');}
+}
+
+async function doRegister() {
+  var name=document.getElementById('r-name').value.trim();
+  var email=document.getElementById('r-email').value.trim();
+  var pass=document.getElementById('r-pass').value;
+  var age=document.getElementById('r-age').value;
+  var wt=document.getElementById('r-wt').value;
+  var ht=document.getElementById('r-ht').value;
+  var gender=document.getElementById('r-gender').value;
+  var goal=document.getElementById('r-goal').value;
+  if(!name){showErr('reg-err','Please enter your full name.');return;}
+  if(!email||!email.includes('@')){showErr('reg-err','Please enter a valid email.');return;}
+  if(pass.length<4){showErr('reg-err','Password must be at least 4 characters.');return;}
+  if(!age||!wt||!ht){showErr('reg-err','Please fill in all fields.');return;}
+  try {
+    var r=await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,password:pass,age,gender,weight:wt,height:ht,goal})});
+    var d=await r.json();
+    if(!d.ok){showErr('reg-err',d.error);return;}
+    hideErr('reg-err');
+    currentUser=d.user;
+    launchApp();
+  } catch(e){showErr('reg-err','Server error. Make sure the server is running (node server.js).');}
+}
+
+async function doLogout() {
+  if(!confirm('Log out?'))return;
+  await fetch('/api/auth/logout',{method:'POST'});
+  currentUser=null;gfitConnected=false;
+  document.getElementById('screen-auth').classList.remove('hidden');
+  document.getElementById('nav').style.display='none';
+}
+
+// ══════════════════════ LAUNCH ══════════════════════
+function launchApp() {
+  loadLocal();
+  document.getElementById('screen-auth').classList.add('hidden');
+  document.getElementById('nav').style.display='flex';
+  buildWktGrids();renderFoods('');renderWater();
+  rdash();ract();rnut();rprog();rprof();
+  setTimeout(function(){initCharts();chartsOk=true;},200);
+  checkGoogleStatus();
+
+  // Handle OAuth redirect results
+  var params=new URLSearchParams(window.location.search);
+  if(params.get('googleconnected')==='1'){toast('✅ Google Fit connected! Syncing steps…',3500);window.history.replaceState({},'','/');setTimeout(syncSteps,800);}
+  if(params.get('error')){
+    var msgs={notloggedin:'Please log in first.',noclientid:'Google Client ID not set in .env file — see setup guide.',googledenied:'Google sign-in was cancelled.',tokenfail:'Token exchange failed — check your Client ID and Secret in .env.'};
+    toast('❌ '+(msgs[params.get('error')]||'Connection error'),4000);
+    window.history.replaceState({},'','/');
+  }
+}
+
+// ══════════════════════ NAVIGATION ══════════════════════
+function goTo(page) {
+  document.querySelectorAll('.pg').forEach(function(p){p.classList.remove('on');});
+  document.getElementById('pg-'+page).classList.add('on');
+  document.querySelectorAll('.ni').forEach(function(n){n.classList.remove('on');n.querySelector('span').style.color='var(--td)';});
+  var ni=document.getElementById('ni-'+page);
+  if(ni){ni.classList.add('on');ni.querySelector('span').style.color='var(--gb)';}
+  document.getElementById('pgc').scrollTop=0;
+  if(page==='home')rdash();
+  if(page==='activity')ract();
+  if(page==='nutrition'){renderWater();rnut();}
+  if(page==='progress'){rprog();if(!chartsOk){initCharts();chartsOk=true;}else refreshCharts(7);}
+  if(page==='profile')rprof();
+}
+
+// ══════════════════════ GOOGLE FIT ══════════════════════
+async function checkGoogleStatus() {
+  try {
+    var r=await fetch('/api/google/status');
+    var d=await r.json();
+    gfitConnected=d.connected;
+    updateGfitUI(d);
+  } catch(e){}
+}
+
+function updateGfitUI(d) {
+  var connected=d&&d.connected;
+  document.getElementById('gfit-off').style.display=connected?'none':'block';
+  document.getElementById('gfit-on').style.display=connected?'block':'none';
+  document.getElementById('prof-off').style.display=connected?'none':'block';
+  document.getElementById('prof-on').style.display=connected?'block':'none';
+  var dot=document.getElementById('gdot');
+  if(dot){if(connected)dot.classList.add('pulse');else dot.classList.remove('pulse');}
+  var badge=document.getElementById('gbadge');
+  if(badge)badge.textContent=connected?'GOOGLE FIT CONNECTED':'GOOGLE FIT SYNC';
+  if(connected&&d.googleName){
+    var gn=document.getElementById('gfit-name');if(gn)gn.textContent=d.googleName;
+    var pgn=document.getElementById('prof-goog-name');if(pgn)pgn.textContent=d.googleName+' ('+d.googleEmail+')';
+    if(d.googlePicture){
+      var pa=document.getElementById('prof-goog-avatar');if(pa)pa.innerHTML='<img src="'+d.googlePicture+'" alt="">';
+    }
+  }
+  var td=getTD();
+  var ln=document.getElementById('live-n');if(ln)ln.textContent=td.steps.toLocaleString();
+  updateMinis();
+}
+
+async function syncSteps() {
+  var btn=document.getElementById('btn-gfit-sync');
+  if(btn){btn.innerHTML='<span class="spin">🔄</span> Syncing…';btn.disabled=true;}
+  var gst2=document.getElementById('gst2');
+  if(gst2){gst2.textContent='Fetching steps from Google Fit…';gst2.className='gst ok';}
+  document.getElementById('gbadge').textContent='SYNCING…';
+
+  try {
+    var r=await fetch('/api/fit/sync');
+    var d=await r.json();
+
+    if(!d.ok){
+      if(gst2){gst2.textContent='❌ '+d.error;gst2.className='gst err';}
+      document.getElementById('gbadge').textContent='SYNC FAILED';
+      toast('❌ Sync failed: '+d.error,4000);
+      if(btn){btn.innerHTML='🔄 Sync Steps Now from Google Fit';btn.disabled=false;}
+      return;
+    }
+
+    // Update local state
+    var td=getTD();
+    td.steps=d.steps;
+    if(d.calories>0)td.calories=d.calories;
+    saveTD(td);
+
+    // Update all step/cal displays
+    updateAllDisplays(d.steps,d.calories,d.heartRate,d.distanceKm);
+
+    // Show last sync time
+    var now=new Date();
+    var timeStr=now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    var ls=document.getElementById('live-sync');if(ls)ls.textContent=timeStr;
+
+    document.getElementById('gbadge').textContent='SYNCED ✓';
+    if(gst2){gst2.textContent='✅ Synced '+d.steps.toLocaleString()+' steps at '+timeStr;gst2.className='gst ok';}
+    toast('✅ '+d.steps.toLocaleString()+' steps synced from Mi Fitness!',3500);
+    rdash();
+  } catch(e) {
+    if(gst2){gst2.textContent='❌ Server error. Is the server running?';gst2.className='gst err';}
+    toast('❌ Sync error — check server is running',4000);
+  }
+
+  if(btn){btn.innerHTML='🔄 Sync Steps Now from Google Fit';btn.disabled=false;}
+}
+
+function updateAllDisplays(steps,calories,hr,dist) {
+  var ids=['live-n','h-steps','steps-disp'];
+  ids.forEach(function(id){var x=document.getElementById(id);if(x){x.textContent=steps.toLocaleString();if(id==='live-n'){x.classList.remove('bump');void x.offsetWidth;x.classList.add('bump');}}});
+  if(calories>0){var hc=document.getElementById('h-cal');if(hc)hc.textContent=calories;}
+  if(hr>0){var lhr=document.getElementById('live-hr');if(lhr)lhr.textContent=hr;var hhr=document.getElementById('h-hr');if(hhr)hhr.textContent=hr;}
+  if(dist){var ld=document.getElementById('live-dist');if(ld)ld.textContent=dist;}
+  if(calories>0){var lc=document.getElementById('live-cal');if(lc)lc.textContent=calories;}
+  updateMinis();
+}
+
+async function disconnectGoogle() {
+  await fetch('/api/google/disconnect',{method:'POST'});
+  gfitConnected=false;
+  updateGfitUI({connected:false});
+  toast('Disconnected from Google Fit');
+}
+
+// ══════════════════════ DASHBOARD ══════════════════════
+function rdash() {
+  if(!currentUser)return;
+  var d=getTD();
+  var hr=new Date().getHours();
+  document.getElementById('greet').textContent=hr<12?'Good morning 👋':hr<17?'Good afternoon 👋':'Good evening 👋';
+  var fn=currentUser.name.split(' ')[0];
+  document.getElementById('dname').textContent=fn;
+  document.getElementById('davatar').textContent=fn[0].toUpperCase();
+  document.getElementById('str-b').textContent='🔥 '+calcStreak()+' day'+(calcStreak()===1?'':'s');
+  document.getElementById('h-steps').textContent=d.steps.toLocaleString();
+  document.getElementById('h-cal').textContent=d.calories;
+  document.getElementById('h-water').textContent=d.water+'/8';
+  if(currentUser.weight&&currentUser.height)document.getElementById('h-hr').textContent=(parseFloat(currentUser.weight)/Math.pow(parseFloat(currentUser.height)/100,2)).toFixed(1);
+  var sp=Math.min(100,Math.round(d.steps/goals.steps*100));
+  var cp=Math.min(100,Math.round(d.calories/goals.cals*100));
+  var wp=Math.min(100,Math.round(d.water/8*100));
+  ['hb-s','hb-c','hb-w'].forEach(function(id,i){document.getElementById(id).style.width=[sp,cp,wp][i]+'%';});
+  document.getElementById('gp-s').textContent=sp+'%';
+  document.getElementById('gp-c').textContent=cp+'%';
+  document.getElementById('gp-w').textContent=wp+'%';
+  var ov=Math.min(100,Math.round((sp+cp+wp)/3));
+  document.getElementById('ring').style.strokeDashoffset=251.2-(251.2*ov/100);
+  document.getElementById('ringpct').textContent=ov+'%';
+  // Workouts
+  var wkEl=document.getElementById('h-wkt');
+  if(!d.workouts||!d.workouts.length){wkEl.innerHTML='<div class="es"><div class="ei">🏃</div><p>No workouts yet.</p></div>';}
+  else{wkEl.innerHTML=d.workouts.map(function(w){var wt=wktById(w.type);return'<div style="display:flex;align-items:center;gap:9px;background:var(--c2);border-radius:var(--rs);padding:10px;margin-bottom:6px"><div style="font-size:18px;width:36px;height:36px;background:rgba(0,200,140,.1);border-radius:10px;display:flex;align-items:center;justify-content:center">'+wt.e+'</div><div style="flex:1"><div style="font-weight:600;font-size:12px">'+wt.n+'</div><div style="font-size:10px;color:var(--tm)">'+w.duration+' min · '+w.intensity+'</div></div><div style="font-family:Syne;font-size:12px;font-weight:700;color:var(--og)">'+w.calories+' kcal</div></div>';}).join('');}
+  // Tip
+  var msgs=[];var sp2=d.steps/goals.steps;
+  msgs.push(sp2<0.3?'🚶 Less than 30% of your step goal. Try a walk after lunch!':sp2<0.7?'👟 Good progress! Keep going to reach '+Number(goals.steps).toLocaleString()+' steps.':'🌟 Almost at your step goal — finish strong!');
+  msgs.push(currentUser.goal==='lose'?'🥗 Focus on sukuma wiki, githeri, and tilapia. Limit chapati.':currentUser.goal==='gain'?'💪 Eat enough protein — eggs, tilapia, and maharagwe after workouts.':currentUser.goal==='endurance'?'⚡ Fuel with ugali before long training sessions.':'⚖️ Balance your calorie intake with your activity levels!');
+  if(d.water<4)msgs.push('💧 Only '+d.water+' glasses today. Aim for 8 for best performance!');
+  document.getElementById('tip').textContent=msgs.join('\n\n');
+}
+
+// ══════════════════════ ACTIVITY ══════════════════════
+function ract() {
+  var d=getTD();
+  var sd=document.getElementById('steps-disp');if(sd)sd.textContent=d.steps.toLocaleString();
+  var sl=document.getElementById('steps-sl');if(sl){sl.value=d.steps;document.getElementById('steps-sl-lbl').textContent=d.steps.toLocaleString()+' steps';}
+  renderHist(d.workouts);
+  updateMinis();
+}
+
+function updateMinis() {
+  var d=getTD();
+  var wt=currentUser&&currentUser.weight?parseFloat(currentUser.weight):65;
+  var ht=currentUser&&currentUser.height?parseFloat(currentUser.height):165;
+  var dist=(d.steps*(ht*0.00415)/1000).toFixed(2);
+  var cal=Math.round(d.steps*0.04*(wt/65));
+  var de=document.getElementById('live-dist');if(de)de.textContent=dist;
+  var ce=document.getElementById('live-cal');if(ce)ce.textContent=cal;
+  var ln=document.getElementById('live-n');if(ln)ln.textContent=d.steps.toLocaleString();
+}
+
+function buildWktGrids() {
+  var html=WKT.map(function(w){return'<div class="wtc" data-wid="'+w.id+'"><div style="font-size:24px;margin-bottom:4px">'+w.e+'</div><div style="font-size:11px;font-weight:600">'+w.n+'</div><div style="font-size:10px;color:var(--tm);margin-top:1px">~'+w.c.medium+' kcal/min</div></div>';}).join('');
+  document.getElementById('wt-grid').innerHTML=html;
+  document.getElementById('mo-wt-grid').innerHTML=html;
+  document.querySelectorAll('#wt-grid .wtc').forEach(function(c){c.addEventListener('click',function(){pickWkt(c.getAttribute('data-wid'),'page');});});
+  document.querySelectorAll('#mo-wt-grid .wtc').forEach(function(c){c.addEventListener('click',function(){pickWkt(c.getAttribute('data-wid'),'modal');});});
+}
+
+function pickWkt(id,ctx) {
+  selW=wktById(id);
+  var g=ctx==='modal'?'mo-wt-grid':'wt-grid';
+  document.querySelectorAll('#'+g+' .wtc').forEach(function(c){c.classList.remove('sel');});
+  var card=document.querySelector('#'+g+' [data-wid="'+id+'"]');if(card)card.classList.add('sel');
+  if(ctx==='modal'){document.getElementById('mo-wdet').style.display='block';updMoCal();}
+  else{document.getElementById('wkt-form').style.display='block';updCal();}
+}
+
+function updCal(){if(!selW)return;var d=parseInt(document.getElementById('dur-sl').value),i=document.getElementById('int-sel').value;document.getElementById('cal-prev').textContent=Math.round(selW.c[i]*d)+' kcal';}
+function updMoCal(){if(!selW)return;var d=parseInt(document.getElementById('mo-dur').value),i=document.getElementById('mo-int').value;document.getElementById('mo-cal-p').textContent=Math.round(selW.c[i]*d)+' kcal';}
+
+function saveWkt(dur,intv) {
+  if(!selW)return;
+  var cal=Math.round(selW.c[intv]*dur);
+  var d=getTD();d.calories+=cal;
+  d.workouts.push({type:selW.id,duration:dur,intensity:intv,calories:cal,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
+  saveTD(d);selW=null;toast('Workout saved! 🔥 '+cal+' kcal');rdash();renderHist(d.workouts);
+}
+
+function renderHist(wks) {
+  var el=document.getElementById('hist');
+  if(!wks||!wks.length){el.innerHTML='<div class="es"><div class="ei">📋</div><p>No workouts logged yet.</p></div>';return;}
+  el.innerHTML=wks.slice().reverse().map(function(w){var wt=wktById(w.type);return'<div class="hi"><div class="hem">'+wt.e+'</div><div style="flex:1"><div style="font-weight:600;font-size:12px">'+wt.n+'</div><div style="font-size:10px;color:var(--tm)">'+w.time+' · '+w.intensity+'</div></div><div style="text-align:right"><div style="font-family:Syne;font-size:12px;font-weight:700;color:var(--og)">'+w.calories+' kcal</div><div style="font-size:10px;color:var(--tm)">'+w.duration+' min</div></div></div>';}).join('');
+}
+
+// ══════════════════════ NUTRITION ══════════════════════
+function renderFoods(q) {
+  var list=q?FOODS.filter(function(f){return f.n.toLowerCase().includes(q.toLowerCase());}):FOODS;
+  document.getElementById('food-list').innerHTML=list.map(function(f){var i=FOODS.indexOf(f);return'<div class="fi"><div><div style="font-size:12px;font-weight:600">'+f.n+' <span style="font-size:10px;color:var(--tm)">('+f.p+')</span></div><div style="font-size:10px;color:var(--tm)">C:'+f.cb+'g P:'+f.pr+'g F:'+f.ft+'g</div></div><div style="display:flex;align-items:center;gap:6px"><div style="font-family:Syne;font-size:12px;font-weight:700;color:var(--og)">'+f.cal+'</div><button class="fadd" data-fi="'+i+'">+Add</button></div></div>';}).join('')||'<div style="color:var(--tm);font-size:12px;padding:8px">No results.</div>';
+  document.querySelectorAll('.fadd').forEach(function(b){b.addEventListener('click',function(){logFood(parseInt(b.getAttribute('data-fi')));});});
+}
+function logFood(i){var f=FOODS[i],d=getTD();d.meals.push({n:f.n,p:f.p,cal:f.cal,cb:f.cb,pr:f.pr,ft:f.ft,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});saveTD(d);rnut();toast('Added: '+f.n+' 🍽️');}
+function rnut() {
+  var d=getTD(),g=goals;
+  var tc=d.meals.reduce(function(a,m){return a+m.cal;},0);
+  var cb=d.meals.reduce(function(a,m){return a+m.cb;},0);
+  var pr=d.meals.reduce(function(a,m){return a+m.pr;},0);
+  var ft=d.meals.reduce(function(a,m){return a+m.ft;},0);
+  var tg=g.cals||2000;
+  document.getElementById('cal-tgt').textContent=tg+' kcal';
+  document.getElementById('cal-rem').textContent=Math.max(0,tg-tc)+' kcal';
+  document.getElementById('ring-eaten').textContent=tc;
+  document.getElementById('cal-ring').style.strokeDashoffset=226.2-(226.2*Math.min(1,tc/tg));
+  document.getElementById('carb-b').style.width=Math.min(100,cb/2)+'%';
+  document.getElementById('prot-b').style.width=Math.min(100,pr/1.5)+'%';
+  document.getElementById('fat-b').style.width=Math.min(100,ft/1.5)+'%';
+  document.getElementById('carb-v').textContent=cb+'g';
+  document.getElementById('prot-v').textContent=pr+'g';
+  document.getElementById('fat-v').textContent=ft+'g';
+  var mel=document.getElementById('meals');
+  if(!d.meals.length){mel.innerHTML='<div class="es"><div class="ei">🍽️</div><p>No meals logged yet.</p></div>';return;}
+  mel.innerHTML=d.meals.map(function(m,i){return'<div class="hi"><div class="hem">🍽️</div><div style="flex:1"><div style="font-weight:600;font-size:12px">'+m.n+'</div><div style="font-size:10px;color:var(--tm)">'+m.time+'</div></div><div style="text-align:right"><div style="font-family:Syne;font-size:12px;font-weight:700;color:var(--og)">'+m.cal+' kcal</div><button data-mi="'+i+'" style="background:rgba(255,107,107,.1);color:var(--rd);border:none;border-radius:5px;padding:2px 7px;font-size:10px;cursor:pointer;font-family:DM Sans,sans-serif;margin-top:2px">✕</button></div></div>';}).join('');
+  document.querySelectorAll('[data-mi]').forEach(function(b){b.addEventListener('click',function(){var d=getTD();d.meals.splice(parseInt(b.getAttribute('data-mi')),1);saveTD(d);rnut();toast('Removed');});});
+}
+function renderWater() {
+  var d=getTD();
+  document.getElementById('wdots').innerHTML=Array.from({length:8},function(_,i){return'<div class="wdot '+(i<d.water?'on':'')+'" data-g="'+(i+1)+'">💧</div>';}).join('');
+  document.querySelectorAll('.wdot').forEach(function(dot){dot.addEventListener('click',function(){var g=parseInt(dot.getAttribute('data-g')),d=getTD();d.water=d.water===g?g-1:g;d.water=Math.max(0,d.water);saveTD(d);renderWater();rdash();toast('Water: '+d.water+'/8 💧');});});
+}
+
+// ══════════════════════ PROGRESS ══════════════════════
+function rprog() {
+  var tw=0,ss2=0,sd=0;
+  Object.values(state).forEach(function(d){tw+=(d.workouts||[]).length;if(d.steps>0){ss2+=d.steps;sd++;}});
+  document.getElementById('rw').textContent=tw;
+  document.getElementById('rss').textContent=sd?Math.round(ss2/sd).toLocaleString():'0';
+  document.getElementById('rstr').textContent=calcStreak();
+  if(currentUser&&currentUser.weight)document.getElementById('bmi-wt').value=currentUser.weight;
+  if(currentUser&&currentUser.height)document.getElementById('bmi-ht').value=currentUser.height;
+  calcBMI();
+}
+function calcBMI() {
+  var w=parseFloat(document.getElementById('bmi-wt').value),h=parseFloat(document.getElementById('bmi-ht').value);
+  if(!w||!h||h<50)return;
+  var bmi=w/Math.pow(h/100,2);
+  document.getElementById('bmi-v').textContent=bmi.toFixed(1);
+  var st,cls,pct;
+  if(bmi<18.5){st='Underweight';cls='uw';pct=bmi/18.5*25;}
+  else if(bmi<25){st='Normal weight';cls='nw';pct=25+(bmi-18.5)/6.5*25;}
+  else if(bmi<30){st='Overweight';cls='ow';pct=50+(bmi-25)/5*25;}
+  else{st='Obese';cls='ob';pct=Math.min(95,75+(bmi-30)/10*25);}
+  var el=document.getElementById('bmi-s');el.textContent=st;el.className='bmis '+cls;
+  document.getElementById('bmi-ptr').style.left=pct+'%';
+}
+
+// ══════════════════════ CHARTS ══════════════════════
+function getDays(n) {
+  var days=[],lbl=[];var dt=new Date();
+  for(var i=n-1;i>=0;i--){var d2=new Date(dt);d2.setDate(d2.getDate()-i);var k=d2.toISOString().slice(0,10);days.push(state[k]||{steps:0,calories:0,workouts:[]});lbl.push(d2.toLocaleDateString('en-KE',{weekday:'short'}));}
+  return{days:days,lbl:lbl};
+}
+function initCharts() {
+  var ref=getDays(7);
+  var co={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#142032',titleColor:'#E8F4F1',bodyColor:'#7A9BB0',borderColor:'rgba(0,200,140,.2)',borderWidth:1}},scales:{x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#7A9BB0',font:{size:10}}},y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#7A9BB0',font:{size:10}}}}};
+  if(sC)sC.destroy();
+  sC=new Chart(document.getElementById('sc'),{type:'bar',data:{labels:ref.lbl,datasets:[{data:ref.days.map(function(d){return d.steps||0;}),backgroundColor:'rgba(0,200,140,.3)',borderColor:'#00C88C',borderWidth:2,borderRadius:6}]},options:co});
+  if(cC)cC.destroy();
+  cC=new Chart(document.getElementById('cc'),{type:'line',data:{labels:ref.lbl,datasets:[{data:ref.days.map(function(d){return d.calories||0;}),borderColor:'#F5A623',backgroundColor:'rgba(245,166,35,.1)',borderWidth:2,pointBackgroundColor:'#F5A623',pointRadius:4,fill:true,tension:.4}]},options:co});
+  var tc2={};Object.values(state).forEach(function(d){(d.workouts||[]).forEach(function(w){tc2[w.type]=(tc2[w.type]||0)+1;});});
+  var types=Object.keys(tc2);
+  if(tC)tC.destroy();
+  var clrs=['#00C88C','#F5A623','#FF6B6B','#4FC3F7','#9C6ADE','#F06292','#69F0AE','#FFD54F'];
+  tC=new Chart(document.getElementById('tc'),{type:'doughnut',data:{labels:types.length?types.map(function(t){return wktById(t).n;}):['No data'],datasets:[{data:types.length?types.map(function(t){return tc2[t];}):([1]),backgroundColor:types.length?clrs.slice(0,types.length):['#1C2D40'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:'#7A9BB0',font:{size:11},boxWidth:10}}}}});
+}
+function refreshCharts(n) {
+  if(!sC||!cC)return;
+  var ref=getDays(n);
+  sC.data.labels=ref.lbl;sC.data.datasets[0].data=ref.days.map(function(d){return d.steps||0;});sC.update();
+  cC.data.labels=ref.lbl;cC.data.datasets[0].data=ref.days.map(function(d){return d.calories||0;});cC.update();
+}
+
+// ══════════════════════ PROFILE ══════════════════════
+function rprof() {
+  if(!currentUser)return;
+  var tw=0;Object.values(state).forEach(function(d){tw+=(d.workouts||[]).length;});
+  var gl={lose:'Lose Weight',maintain:'Maintain Weight',gain:'Gain Muscle',endurance:'Build Endurance'};
+  document.getElementById('pav').textContent=currentUser.name[0].toUpperCase();
+  document.getElementById('pname').textContent=currentUser.name;
+  document.getElementById('pemail').textContent=currentUser.email;
+  document.getElementById('p-wt').value=currentUser.weight||'';
+  document.getElementById('p-ht').value=currentUser.height||'';
+  document.getElementById('p-age').value=currentUser.age||'';
+  document.getElementById('p-goal').value=currentUser.goal||'lose';
+  document.getElementById('b-goal').textContent=gl[currentUser.goal]||currentUser.goal;
+  document.getElementById('b-str').textContent='🔥 '+calcStreak()+'-day streak';
+  document.getElementById('b-wk').textContent=tw+' workouts';
+  document.getElementById('sg-d').textContent=Number(goals.steps).toLocaleString()+' steps';
+  document.getElementById('cg-d').textContent=Number(goals.cals).toLocaleString()+' kcal';
+  document.getElementById('sg-sel').value=goals.steps;
+  document.getElementById('cg-sel').value=goals.cals;
+}
+
+async function saveProf() {
+  var body={weight:document.getElementById('p-wt').value,height:document.getElementById('p-ht').value,age:document.getElementById('p-age').value,goal:document.getElementById('p-goal').value};
+  try {
+    var r=await fetch('/api/auth/update',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    var d=await r.json();
+    if(d.ok){currentUser=d.user;rprof();toast('Profile saved ✓');}
+  } catch(e){toast('Save failed — check server is running');}
+}
+
+// ══════════════════════ EVENT BINDINGS ══════════════════════
+document.addEventListener('DOMContentLoaded', function() {
+  // Auth
+  document.getElementById('tab-li').addEventListener('click',function(){switchTab('li');});
+  document.getElementById('tab-reg').addEventListener('click',function(){switchTab('reg');});
+  document.getElementById('btn-li').addEventListener('click',doLogin);
+  document.getElementById('btn-demo').addEventListener('click',demoLogin);
+  document.getElementById('btn-reg').addEventListener('click',doRegister);
+  ['li-email','li-pass'].forEach(function(id){document.getElementById(id).addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});});
+  ['r-name','r-email','r-pass','r-age','r-wt','r-ht'].forEach(function(id){document.getElementById(id).addEventListener('keydown',function(e){if(e.key==='Enter')doRegister();});});
+
+  // Nav
+  ['home','activity','nutrition','progress','profile'].forEach(function(p){document.getElementById('ni-'+p).addEventListener('click',function(){goTo(p);});});
+
+  // Dashboard
+  document.getElementById('davatar').addEventListener('click',function(){goTo('profile');});
+  document.getElementById('btn-log-h').addEventListener('click',function(){openModal('mo-log');});
+  document.getElementById('qa-sync').addEventListener('click',function(){goTo('activity');setTimeout(function(){if(gfitConnected)syncSteps();},200);});
+  document.getElementById('qa-w').addEventListener('click',function(){goTo('activity');});
+  document.getElementById('qa-m').addEventListener('click',function(){goTo('nutrition');});
+  document.getElementById('qa-p').addEventListener('click',function(){goTo('progress');});
+
+  // Google Fit
+  document.getElementById('btn-gfit-sync').addEventListener('click',syncSteps);
+  document.getElementById('btn-gfit-disc').addEventListener('click',disconnectGoogle);
+  document.getElementById('btn-prof-disc').addEventListener('click',disconnectGoogle);
+  document.getElementById('btn-setup-help').addEventListener('click',function(){openModal('mo-setup');});
+  document.getElementById('btn-close-setup').addEventListener('click',function(){closeModal('mo-setup');});
+
+  // Manual steps
+  document.querySelectorAll('[data-add]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var d=getTD();d.steps=Math.min(60000,d.steps+parseInt(b.getAttribute('data-add')));saveTD(d);
+      ['steps-disp','live-n','h-steps'].forEach(function(id){var x=document.getElementById(id);if(x)x.textContent=d.steps.toLocaleString();});
+      document.getElementById('steps-sl').value=d.steps;
+      document.getElementById('steps-sl-lbl').textContent=d.steps.toLocaleString()+' steps';
+      updateMinis();rdash();
+    });
+  });
+  document.getElementById('steps-sl').addEventListener('input',function(){
+    var d=getTD();d.steps=parseInt(this.value);saveTD(d);
+    ['steps-disp','live-n','h-steps'].forEach(function(id){var x=document.getElementById(id);if(x)x.textContent=d.steps.toLocaleString();});
+    document.getElementById('steps-sl-lbl').textContent=d.steps.toLocaleString()+' steps';
+    updateMinis();rdash();
+  });
+  document.getElementById('btn-save-steps').addEventListener('click',function(){rdash();toast('Steps saved! 👟');});
+  document.getElementById('btn-log-act').addEventListener('click',function(){openModal('mo-log');});
+
+  // Steps modal
+  document.getElementById('mo-steps').addEventListener('click',function(e){if(e.target===this)closeModal('mo-steps');});
+  document.querySelectorAll('[data-madd]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var d=getTD();d.steps=Math.min(60000,d.steps+parseInt(b.getAttribute('data-madd')));saveTD(d);
+      document.getElementById('mo-sv').textContent=d.steps.toLocaleString();
+      document.getElementById('mo-ss').value=d.steps;
+      document.getElementById('mo-ss-lbl').textContent=d.steps.toLocaleString()+' steps';
+      ['steps-disp','live-n','h-steps'].forEach(function(id){var x=document.getElementById(id);if(x)x.textContent=d.steps.toLocaleString();});
+    });
+  });
+  document.getElementById('mo-ss').addEventListener('input',function(){
+    var d=getTD();d.steps=parseInt(this.value);saveTD(d);
+    document.getElementById('mo-sv').textContent=d.steps.toLocaleString();
+    document.getElementById('mo-ss-lbl').textContent=d.steps.toLocaleString()+' steps';
+    ['steps-disp','live-n','h-steps'].forEach(function(id){var x=document.getElementById(id);if(x)x.textContent=d.steps.toLocaleString();});
+  });
+  document.getElementById('btn-mo-steps-done').addEventListener('click',function(){closeModal('mo-steps');rdash();toast('Steps saved! 👟');});
+
+  // Workout form
+  document.getElementById('dur-sl').addEventListener('input',function(){document.getElementById('dur-lbl').textContent=this.value+' min';updCal();});
+  document.getElementById('int-sel').addEventListener('change',updCal);
+  document.getElementById('btn-save-w').addEventListener('click',function(){
+    if(!selW)return;var dur=parseInt(document.getElementById('dur-sl').value),intv=document.getElementById('int-sel').value;
+    saveWkt(dur,intv);document.getElementById('wkt-form').style.display='none';
+    document.querySelectorAll('#wt-grid .wtc').forEach(function(c){c.classList.remove('sel');});
+  });
+  document.getElementById('btn-cancel-w').addEventListener('click',function(){
+    selW=null;document.getElementById('wkt-form').style.display='none';
+    document.querySelectorAll('#wt-grid .wtc').forEach(function(c){c.classList.remove('sel');});
+  });
+
+  // Log modal
+  document.getElementById('mo-log').addEventListener('click',function(e){if(e.target===this)closeModal('mo-log');});
+  document.getElementById('mo-dur').addEventListener('input',function(){document.getElementById('mo-dur-lbl').textContent=this.value+' min';updMoCal();});
+  document.getElementById('mo-int').addEventListener('change',updMoCal);
+  document.getElementById('btn-mo-back').addEventListener('click',function(){selW=null;document.getElementById('mo-wdet').style.display='none';document.querySelectorAll('#mo-wt-grid .wtc').forEach(function(c){c.classList.remove('sel');});});
+  document.getElementById('btn-mo-save').addEventListener('click',function(){
+    if(!selW)return;var dur=parseInt(document.getElementById('mo-dur').value),intv=document.getElementById('mo-int').value;
+    saveWkt(dur,intv);closeModal('mo-log');document.getElementById('mo-wdet').style.display='none';
+    document.querySelectorAll('#mo-wt-grid .wtc').forEach(function(c){c.classList.remove('sel');});selW=null;
+  });
+
+  // Nutrition
+  document.getElementById('food-s').addEventListener('input',function(){renderFoods(this.value);});
+
+  // Progress
+  document.getElementById('bmi-wt').addEventListener('input',calcBMI);
+  document.getElementById('bmi-ht').addEventListener('input',calcBMI);
+  document.getElementById('pt-w').addEventListener('click',function(){this.classList.add('on');document.getElementById('pt-m').classList.remove('on');refreshCharts(7);});
+  document.getElementById('pt-m').addEventListener('click',function(){this.classList.add('on');document.getElementById('pt-w').classList.remove('on');refreshCharts(30);});
+
+  // Profile
+  document.getElementById('btn-logout').addEventListener('click',doLogout);
+  document.getElementById('btn-save-p').addEventListener('click',saveProf);
+  document.getElementById('sg-sel').addEventListener('change',function(){goals.steps=parseInt(this.value);saveLocal();document.getElementById('sg-d').textContent=Number(goals.steps).toLocaleString()+' steps';rdash();toast('Step goal updated ✓');});
+  document.getElementById('cg-sel').addEventListener('change',function(){goals.cals=parseInt(this.value);saveLocal();document.getElementById('cg-d').textContent=Number(goals.cals).toLocaleString()+' kcal';rnut();toast('Calorie goal updated ✓');});
+  document.getElementById('remtog').addEventListener('click',function(){this.classList.toggle('on');toast(this.classList.contains('on')?'Reminders on 🔔':'Reminders off');});
+
+  // Setup modal
+  document.getElementById('mo-setup').addEventListener('click',function(e){if(e.target===this)closeModal('mo-setup');});
+
+  // Swipe modals
+  document.querySelectorAll('.md').forEach(function(m){
+    var sy=0;
+    m.addEventListener('touchstart',function(e){sy=e.touches[0].clientY;},{passive:true});
+    m.addEventListener('touchend',function(e){if(e.changedTouches[0].clientY-sy>70)closeModal(m.parentElement.id);});
+  });
+
+  // Check session on load
+  fetch('/api/auth/me').then(function(r){return r.json();}).then(function(d){
+    if(d.ok){currentUser=d.user;launchApp();}
+  }).catch(function(){});
+});
+</script>
+</body>
+</html>
