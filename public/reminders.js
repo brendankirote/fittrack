@@ -1,21 +1,20 @@
-// ══════════════════════ FITTRACK REMINDERS ENGINE v3 ══════════════════════
+// ══════════════════════ FITTRACK REMINDERS ENGINE v4 ══════════════════════
 
 var REM = {
   timers: {},
 
-  // Load reminders from storage (or use defaults)
   load: function() {
     try {
       var saved = localStorage.getItem('ft_rem_list');
       if (saved) return JSON.parse(saved);
     } catch(e) {}
     return [
-      { id: 'water',   icon: '💧', name: 'Drink Water',      mins: 10,  on: true  },
-      { id: 'eyes',    icon: '👁️', name: 'Eye Rest',          mins: 20,  on: true  },
-      { id: 'steps',   icon: '🏃', name: 'Check Steps',       mins: 30,  on: true  },
-      { id: 'stretch', icon: '🧘', name: 'Stand & Stretch',   mins: 45,  on: true  },
-      { id: 'workout', icon: '💪', name: 'Log Workout',       mins: 60,  on: false },
-      { id: 'meal',    icon: '🥗', name: 'Log Meals',         mins: 120, on: false }
+      { id: 'water',   icon: '💧', name: 'Drink Water',    mins: 10,  on: true  },
+      { id: 'eyes',    icon: '👁️', name: 'Eye Rest',        mins: 20,  on: true  },
+      { id: 'steps',   icon: '🏃', name: 'Check Steps',     mins: 30,  on: true  },
+      { id: 'stretch', icon: '🧘', name: 'Stand & Stretch', mins: 45,  on: true  },
+      { id: 'workout', icon: '💪', name: 'Log Workout',     mins: 60,  on: false },
+      { id: 'meal',    icon: '🥗', name: 'Log Meals',       mins: 120, on: false }
     ];
   },
 
@@ -27,27 +26,20 @@ var REM = {
     return localStorage.getItem('ft_reminders_on') === 'true';
   },
 
-  // Start timers for all enabled reminders
   startAll: function() {
     REM.stopAll();
     var list = REM.load();
-    list.forEach(function(r) {
-      if (r.on) REM.startOne(r);
-    });
+    list.forEach(function(r) { if (r.on) REM.startOne(r); });
     localStorage.setItem('ft_reminders_on', 'true');
   },
 
   startOne: function(r) {
     clearInterval(REM.timers[r.id]);
-    REM.timers[r.id] = setInterval(function() {
-      REM.fire(r);
-    }, r.mins * 60 * 1000);
+    REM.timers[r.id] = setInterval(function() { REM.fire(r); }, r.mins * 60 * 1000);
   },
 
   stopAll: function() {
-    Object.keys(REM.timers).forEach(function(id) {
-      clearInterval(REM.timers[id]);
-    });
+    Object.keys(REM.timers).forEach(function(id) { clearInterval(REM.timers[id]); });
     REM.timers = {};
     localStorage.setItem('ft_reminders_on', 'false');
   },
@@ -72,7 +64,7 @@ var REM = {
     if (typeof Notification === 'undefined') { if(cb)cb(); return; }
     if (Notification.permission === 'granted') { if(cb)cb(); return; }
     if (Notification.permission === 'denied') {
-      REM.toast('⚠️ Notifications blocked in browser settings.');
+      REM.toast('⚠️ Notifications blocked — enable in browser settings.');
       if(cb)cb(); return;
     }
     Notification.requestPermission().then(function(p) {
@@ -81,120 +73,104 @@ var REM = {
     }).catch(function(){ if(cb)cb(); });
   },
 
-  // ── Render the reminders panel inside Profile > Goals card ──
   renderPanel: function() {
+    var panel = document.getElementById('rem-panel');
+    if (!panel) { console.warn('FitTrack Reminders: #rem-panel not found in index.html'); return; }
+
     var list = REM.load();
     var enabled = REM.isEnabled();
 
-    // Build rows HTML
+    var sliderStyle = 'width:100%;-webkit-appearance:none;appearance:none;height:5px;border-radius:3px;outline:none;cursor:pointer;';
+
     var rows = list.map(function(r, i) {
+      var pct = Math.round((r.mins - 5) / (180 - 5) * 100);
+      var trackBg = 'linear-gradient(to right,#00C88C ' + pct + '%,#1C2D40 ' + pct + '%)';
       return [
-        '<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(0,200,140,.1)" id="remrow-' + i + '">',
-          '<div style="font-size:20px;width:32px;text-align:center">' + r.icon + '</div>',
-          '<div style="flex:1">',
-            '<div style="font-size:13px;font-weight:600;color:var(--tx)">' + r.name + '</div>',
-            '<div style="display:flex;align-items:center;gap:6px;margin-top:5px">',
-              '<input type="range" min="5" max="180" step="5" value="' + r.mins + '" ',
-                'data-ri="' + i + '" class="rem-slider" ',
-                'style="flex:1;-webkit-appearance:none;height:4px;border-radius:2px;background:var(--c2);outline:none" ',
-                (r.on ? '' : 'disabled') + '>',
-              '<span style="font-family:Syne,sans-serif;font-size:13px;font-weight:800;color:var(--gb);min-width:38px;text-align:right" id="remlbl-' + i + '">' + r.mins + 'm</span>',
-            '</div>',
+        '<div style="padding:10px 0;border-bottom:1px solid rgba(0,200,140,.1)">',
+          '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">',
+            '<span style="font-size:18px">' + r.icon + '</span>',
+            '<span style="flex:1;font-size:13px;font-weight:600;color:var(--tx)">' + r.name + '</span>',
+            '<span style="font-family:Syne,sans-serif;font-size:12px;font-weight:800;color:var(--gb);min-width:40px;text-align:right" id="remlbl-' + i + '">' + r.mins + ' min</span>',
+            '<div class="tog ' + (r.on ? 'on' : '') + '" id="remtog-' + i + '" data-ri="' + i + '" style="margin-left:4px;flex-shrink:0"></div>',
           '</div>',
-          '<div class="tog ' + (r.on ? 'on' : '') + '" data-ri="' + i + '" id="remtog-' + i + '" style="flex-shrink:0;margin-left:4px"></div>',
+          '<input type="range" min="5" max="180" step="5" value="' + r.mins + '" ',
+            'data-ri="' + i + '" class="rem-slider" id="remsl-' + i + '" ',
+            'style="' + sliderStyle + 'background:' + trackBg + '" ',
+            (r.on ? '' : 'disabled ') + '>',
         '</div>'
       ].join('');
     }).join('');
 
-    var masterOn = enabled ? 'on' : '';
-
-    var html = [
-      // Master on/off row
-      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">',
+    panel.innerHTML = [
+      // Master toggle row
+      '<div style="display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid rgba(0,200,140,.2);margin-bottom:4px">',
         '<div>',
-          '<div style="font-size:13px;font-weight:600;color:var(--tx)">All Reminders</div>',
-          '<div style="font-size:11px;color:var(--tm)" id="rem-status">' + (enabled ? 'Running' : 'Off') + '</div>',
+          '<div style="font-size:13px;font-weight:500">Reminders</div>',
+          '<div style="font-size:11px;color:var(--tm)" id="rem-status">' + (enabled ? '🟢 Running' : '⚫ Off') + '</div>',
         '</div>',
-        '<div class="tog ' + masterOn + '" id="remtog"></div>',
+        '<div class="tog ' + (enabled ? 'on' : '') + '" id="remtog"></div>',
       '</div>',
-      // Individual reminders
-      rows,
-      // Save button
-      '<button class="bp" id="rem-save-btn" style="margin-top:12px;padding:10px;font-size:13px">Save Reminders ✓</button>'
+      // Per-reminder rows (only visible when enabled)
+      '<div id="rem-rows" style="display:' + (enabled ? 'block' : 'none') + '">',
+        rows,
+        '<button class="bp" id="rem-save-btn" style="margin-top:12px;padding:10px;font-size:13px;width:100%">Save Reminder Intervals ✓</button>',
+      '</div>'
     ].join('');
 
-    // Inject into the Goals card (replace the existing simple reminders row)
-    var goalCard = document.querySelector('#pg-profile .card:nth-child(4)');
-    if (!goalCard) {
-      // fallback: find by searching for remtog
-      var existing = document.getElementById('remtog');
-      if (existing) goalCard = existing.closest('.card');
-    }
-    if (!goalCard) return;
-
-    // Replace only the reminders row area — keep steps/cals rows intact
-    var remRow = goalCard.querySelector('.srow:last-child');
-    if (remRow) {
-      var div = document.createElement('div');
-      div.id = 'rem-panel';
-      div.style.marginTop = '10px';
-      div.innerHTML = html;
-      remRow.replaceWith(div);
-    }
-
-    REM.bindPanelEvents(list);
+    REM.bindEvents(list);
   },
 
-  bindPanelEvents: function(list) {
+  bindEvents: function(list) {
     // Master toggle
     var master = document.getElementById('remtog');
+    var rows   = document.getElementById('rem-rows');
+    var status = document.getElementById('rem-status');
     if (master) {
       master.addEventListener('click', function() {
-        var nowOn = !REM.isEnabled();
-        if (nowOn) {
+        if (REM.isEnabled()) {
+          REM.stopAll();
+          master.classList.remove('on');
+          if (rows)   rows.style.display = 'none';
+          if (status) status.textContent = '⚫ Off';
+          REM.toast('Reminders off 🔕');
+        } else {
           REM.askNotifPermission(function() {
             REM.startAll();
             master.classList.add('on');
-            var st = document.getElementById('rem-status');
-            if (st) st.textContent = 'Running';
+            if (rows)   rows.style.display = 'block';
+            if (status) status.textContent = '🟢 Running';
             REM.toast('🔔 Reminders on!');
           });
-        } else {
-          REM.stopAll();
-          master.classList.remove('on');
-          var st = document.getElementById('rem-status');
-          if (st) st.textContent = 'Off';
-          REM.toast('Reminders off 🔕');
         }
       });
     }
 
-    // Individual toggles
-    document.querySelectorAll('[id^="remtog-"]').forEach(function(tog) {
-      tog.addEventListener('click', function() {
-        var i = parseInt(tog.getAttribute('data-ri'));
-        list[i].on = !list[i].on;
-        tog.classList.toggle('on', list[i].on);
-        var slider = document.querySelector('.rem-slider[data-ri="' + i + '"]');
-        if (slider) slider.disabled = !list[i].on;
-        // restart that timer immediately
-        if (list[i].on && REM.isEnabled()) REM.startOne(list[i]);
-        else { clearInterval(REM.timers[list[i].id]); delete REM.timers[list[i].id]; }
-        REM.save(list);
-      });
-    });
+    // Per-reminder toggles
+    list.forEach(function(r, i) {
+      var tog = document.getElementById('remtog-' + i);
+      var sl  = document.getElementById('remsl-' + i);
+      if (tog) {
+        tog.addEventListener('click', function() {
+          list[i].on = !list[i].on;
+          tog.classList.toggle('on', list[i].on);
+          if (sl) sl.disabled = !list[i].on;
+          if (list[i].on && REM.isEnabled()) REM.startOne(list[i]);
+          else { clearInterval(REM.timers[list[i].id]); delete REM.timers[list[i].id]; }
+          REM.save(list);
+        });
+      }
 
-    // Sliders — update label live
-    document.querySelectorAll('.rem-slider').forEach(function(sl) {
-      sl.addEventListener('input', function() {
-        var i = parseInt(sl.getAttribute('data-ri'));
-        list[i].mins = parseInt(sl.value);
-        var lbl = document.getElementById('remlbl-' + i);
-        if (lbl) lbl.textContent = sl.value + 'm';
-      });
-      // style the filled track
-      sl.addEventListener('input', function() { REM.styleSlider(sl); });
-      REM.styleSlider(sl);
+      // Slider
+      if (sl) {
+        sl.addEventListener('input', function() {
+          list[i].mins = parseInt(sl.value);
+          var lbl = document.getElementById('remlbl-' + i);
+          if (lbl) lbl.textContent = sl.value + ' min';
+          // Update track fill colour
+          var pct = Math.round((sl.value - 5) / (180 - 5) * 100);
+          sl.style.background = 'linear-gradient(to right,#00C88C ' + pct + '%,#1C2D40 ' + pct + '%)';
+        });
+      }
     });
 
     // Save button
@@ -202,15 +178,10 @@ var REM = {
     if (saveBtn) {
       saveBtn.addEventListener('click', function() {
         REM.save(list);
-        if (REM.isEnabled()) REM.startAll(); // restart with new intervals
-        REM.toast('Reminders saved ✓');
+        if (REM.isEnabled()) REM.startAll();
+        REM.toast('✅ Reminder intervals saved!');
       });
     }
-  },
-
-  styleSlider: function(sl) {
-    var pct = (sl.value - sl.min) / (sl.max - sl.min) * 100;
-    sl.style.background = 'linear-gradient(to right, var(--gb) ' + pct + '%, var(--c2) ' + pct + '%)';
   },
 
   init: function() {
@@ -233,7 +204,8 @@ var REM = {
   document.addEventListener('DOMContentLoaded', function() {
     var nav = document.getElementById('nav');
     if (!nav) return;
-    new MutationObserver(function() { tryInit(); }).observe(nav, { attributes: true, attributeFilter: ['style'] });
+    new MutationObserver(function() { tryInit(); })
+      .observe(nav, { attributes: true, attributeFilter: ['style'] });
     setTimeout(tryInit, 800);
     setTimeout(tryInit, 2000);
   });
