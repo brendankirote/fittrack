@@ -485,7 +485,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
       <div class="ct">Goals</div>
       <div class="srow"><div><div style="font-size:13px;font-weight:500">Daily Steps</div><div style="font-size:11px;color:var(--tm)" id="sg-d">10,000</div></div><select id="sg-sel" class="inp" style="width:auto;padding:5px 8px;font-size:12px"><option value="5000">5k</option><option value="8000">8k</option><option value="10000" selected>10k</option><option value="12000">12k</option><option value="15000">15k</option></select></div>
       <div class="srow"><div><div style="font-size:13px;font-weight:500">Calorie Goal</div><div style="font-size:11px;color:var(--tm)" id="cg-d">2,000 kcal</div></div><select id="cg-sel" class="inp" style="width:auto;padding:5px 8px;font-size:12px"><option value="1500">1500</option><option value="2000" selected>2000</option><option value="2500">2500</option><option value="3000">3000</option></select></div>
-      <div class="srow"><div style="font-size:13px;font-weight:500">Reminders</div><div class="tog" id="remtog"></div></div>
+      <div id="rem-panel"></div>
     </div>
     <div class="card"><div class="ct">About</div><div style="font-size:12px;color:var(--tm);line-height:1.9"><strong style="color:var(--tx)">FitTrack v2.0</strong> — Final Year Project<br>BSc Business &amp; IT · JKUAT<br><strong style="color:var(--tx)">Brenda Nkirote</strong> · HDB212-0290/2022<br><span style="color:var(--gb)">Mi Band 9 Active · Google Fit Integration</span></div></div>
   </div>
@@ -1138,8 +1138,7 @@ document.addEventListener('DOMContentLoaded', function() {
   document.getElementById('btn-save-p').addEventListener('click',saveProf);
   document.getElementById('sg-sel').addEventListener('change',function(){goals.steps=parseInt(this.value);saveLocal();document.getElementById('sg-d').textContent=Number(goals.steps).toLocaleString()+' steps';rdash();toast('Step goal updated ✓');});
   document.getElementById('cg-sel').addEventListener('change',function(){goals.cals=parseInt(this.value);saveLocal();document.getElementById('cg-d').textContent=Number(goals.cals).toLocaleString()+' kcal';rnut();toast('Calorie goal updated ✓');});
-  document.getElementById('remtog').addEventListener('click',function(){this.classList.toggle('on');toast(this.classList.contains('on')?'Reminders on 🔔':'Reminders off');});
-
+ 
   // Setup modal
   document.getElementById('mo-setup').addEventListener('click',function(e){if(e.target===this)closeModal('mo-setup');});
 
