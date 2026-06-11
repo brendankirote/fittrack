@@ -1,1 +1,189 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitTrack – Reminders</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #0b1a26; font-family: system-ui, sans-serif; color: #e2e8f0; min-height: 100vh; }
+    .app { max-width: 480px; margin: 0 auto; padding: 0 0 100px; }
+
+    /* Top bar */
+    .topbar { display: flex; align-items: center; justify-content: space-between; padding: 20px 16px 8px; }
+    .topbar-title { font-size: 20px; font-weight: 600; }
+    .running-badge { display: flex; align-items: center; gap: 6px; background: #166534; border-radius: 20px; padding: 4px 12px; }
+    .running-dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; animation: pulse 1.8s infinite; }
+    .running-label { font-size: 12px; color: #22c55e; font-weight: 500; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+    /* Clock */
+    .kat-clock { text-align: center; font-size: 12px; color: #64849e; padding: 4px 0 14px; }
+
+    /* Cards */
+    .card { background: #112233; border-radius: 14px; border: 1px solid #1e3a52; margin: 0 12px 10px; overflow: hidden; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; padding: 13px 14px 10px; }
+    .card-left { display: flex; align-items: center; gap: 10px; }
+    .card-icon { font-size: 20px; }
+    .card-name { font-size: 14px; font-weight: 500; }
+
+    /* Toggle */
+    .toggle { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
+    .toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .tog-track { position: absolute; inset: 0; border-radius: 12px; background: #1e3a52; transition: background .2s; cursor: pointer; }
+    .toggle input:checked + .tog-track { background: #22c55e; }
+    .tog-thumb { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; background: #fff; border-radius: 50%; transition: transform .2s; pointer-events: none; }
+    .toggle input:checked ~ .tog-thumb { transform: translateX(20px); }
+
+    /* Alarms body */
+    .alarms-body { border-top: 1px solid #1e3a52; padding: 0 14px 12px; }
+    .alarm-row { display: flex; align-items: center; gap: 8px; padding-top: 10px; }
+    .alarm-num { font-size: 11px; color: #64849e; min-width: 54px; }
+    .time-wrap { display: flex; align-items: center; gap: 4px; flex: 1; }
+    .t-input {
+      width: 44px; background: #162d42; border: 1px solid #1e3a52; border-radius: 8px;
+      color: #22c55e; font-size: 15px; font-weight: 600; text-align: center;
+      padding: 5px 2px; -moz-appearance: textfield;
+    }
+    .t-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+    .t-input:focus { outline: none; border-color: #22c55e; }
+    .t-sep { color: #22c55e; font-size: 16px; font-weight: 700; }
+    .ap-grp { display: flex; border-radius: 8px; overflow: hidden; border: 1px solid #1e3a52; }
+    .ap-btn { background: #162d42; border: none; color: #64849e; font-size: 12px; padding: 5px 9px; cursor: pointer; font-weight: 500; transition: all .15s; }
+    .ap-btn.on { background: #22c55e; color: #061a0e; }
+    .del-btn { background: none; border: none; color: #3a5a72; cursor: pointer; font-size: 18px; line-height: 1; transition: color .15s; }
+    .del-btn:hover { color: #f87171; }
+
+    /* Add alarm */
+    .add-row { padding: 6px 14px 0; }
+    .add-btn { background: none; border: 1px dashed #1e3a52; border-radius: 8px; color: #64849e; font-size: 12px; padding: 5px 12px; cursor: pointer; transition: all .15s; }
+    .add-btn:hover { border-color: #22c55e; color: #22c55e; }
+
+    /* Tags */
+    .tags { display: flex; flex-wrap: wrap; gap: 5px; padding: 8px 14px 12px; }
+    .tag { background: #162d42; border: 1px solid #1e3a52; border-radius: 6px; font-size: 11px; color: #22c55e; padding: 3px 8px; }
+
+    .disabled-note { font-size: 12px; color: #64849e; padding: 8px 14px 12px; font-style: italic; }
+
+    /* Bottom nav — match your existing nav */
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #0b1a26; border-top: 1px solid #1e3a52; display: flex; justify-content: space-around; padding: 10px 0 20px; }
+    .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #64849e; font-size: 11px; text-decoration: none; }
+    .nav-item.active { color: #22c55e; }
+    .nav-item i { font-size: 22px; }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <div class="topbar">
+    <span class="topbar-title">Reminders</span>
+    <div class="running-badge">
+      <span class="running-dot"></span>
+      <span class="running-label">Running</span>
+    </div>
+  </div>
+  <div class="kat-clock" id="kat-clock"></div>
+  <div id="reminders-list"></div>
+</div>
+
+<!-- Keep your existing bottom nav here — just paste it below -->
+<nav class="bottom-nav">
+  <a href="index.html" class="nav-item"><i class="ti ti-home"></i>Home</a>
+  <a href="activity.html" class="nav-item"><i class="ti ti-activity"></i>Activity</a>
+  <a href="nutrition.html" class="nav-item"><i class="ti ti-coffee"></i>Nutrition</a>
+  <a href="progress.html" class="nav-item"><i class="ti ti-chart-bar"></i>Progress</a>
+  <a href="profile.html" class="nav-item active"><i class="ti ti-user"></i>Profile</a>
+</nav>
+
+<script>
+const STORAGE_KEY = 'fittrack_reminders_v2';
+
+const DEFAULT_REMINDERS = [
+  { id:'water',   icon:'💧', name:'Drink Water',     enabled:true,  alarms:[{h:8,m:0,ap:'AM'},{h:1,m:0,ap:'PM'},{h:5,m:0,ap:'PM'}] },
+  { id:'eye',     icon:'👁️', name:'Eye Rest',        enabled:true,  alarms:[{h:10,m:30,ap:'AM'},{h:3,m:0,ap:'PM'}] },
+  { id:'steps',   icon:'🏃', name:'Check Steps',     enabled:true,  alarms:[{h:7,m:0,ap:'AM'},{h:6,m:0,ap:'PM'}] },
+  { id:'stretch', icon:'🧘', name:'Stand & Stretch', enabled:true,  alarms:[{h:9,m:0,ap:'AM'},{h:3,m:0,ap:'PM'}] },
+  { id:'workout', icon:'💪', name:'Log Workout',     enabled:false, alarms:[{h:6,m:30,ap:'AM'}] },
+  { id:'meals',   icon:'🥗', name:'Log Meals',       enabled:true,  alarms:[{h:7,m:30,ap:'AM'},{h:12,m:30,ap:'PM'},{h:8,m:0,ap:'PM'}] },
+];
+
+let reminders = (() => {
+  try { const s = localStorage.getItem(STORAGE_KEY); return s ? JSON.parse(s) : DEFAULT_REMINDERS; }
+  catch { return DEFAULT_REMINDERS; }
+})();
+
+function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(reminders)); }
+function pad(n) { return String(n).padStart(2,'0'); }
+function fmt(a) { return pad(a.h)+':'+pad(a.m)+' '+a.ap; }
+
+// Live Nairobi clock
+function updateClock() {
+  const t = new Intl.DateTimeFormat('en-KE',{
+    timeZone:'Africa/Nairobi', hour:'2-digit', minute:'2-digit',
+    second:'2-digit', hour12:true, weekday:'short', day:'numeric', month:'short'
+  }).format(new Date());
+  document.getElementById('kat-clock').textContent = '🇰🇪 Nairobi time · ' + t;
+}
+updateClock(); setInterval(updateClock, 1000);
+
+function render() {
+  const list = document.getElementById('reminders-list');
+  list.innerHTML = reminders.map((r, ri) => `
+    <div class="card">
+      <div class="card-header">
+        <div class="card-left">
+          <span class="card-icon">${r.icon}</span>
+          <span class="card-name">${r.name}</span>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" ${r.enabled ? 'checked' : ''} onchange="toggleReminder(${ri})">
+          <div class="tog-track"></div>
+          <div class="tog-thumb"></div>
+        </label>
+      </div>
+      ${r.enabled ? `
+        <div class="alarms-body">
+          ${r.alarms.map((a, ai) => `
+            <div class="alarm-row">
+              <span class="alarm-num">alarm ${ai+1}</span>
+              <div class="time-wrap">
+                <input class="t-input" type="number" min="1" max="12" value="${pad(a.h)}"
+                  onchange="setH(${ri},${ai},this.value)" onblur="fixH(${ri},${ai},this)">
+                <span class="t-sep">:</span>
+                <input class="t-input" type="number" min="0" max="59" value="${pad(a.m)}"
+                  onchange="setM(${ri},${ai},this.value)" onblur="fixM(${ri},${ai},this)">
+                <div class="ap-grp">
+                  <button class="ap-btn ${a.ap==='AM'?'on':''}" onclick="setAP(${ri},${ai},'AM')">AM</button>
+                  <button class="ap-btn ${a.ap==='PM'?'on':''}" onclick="setAP(${ri},${ai},'PM')">PM</button>
+                </div>
+              </div>
+              ${r.alarms.length > 1 ? `<button class="del-btn" onclick="delAlarm(${ri},${ai})">×</button>` : '<span style="width:22px"></span>'}
+            </div>
+          `).join('')}
+        </div>
+        <div class="add-row">
+          <button class="add-btn" onclick="addAlarm(${ri})">+ add alarm</button>
+        </div>
+        <div class="tags">
+          ${r.alarms.map(a => `<span class="tag">🕐 ${fmt(a)}</span>`).join('')}
+        </div>
+      ` : `<p class="disabled-note">Reminders off — toggle to set alarms</p>`}
+    </div>
+  `).join('');
+}
+
+function toggleReminder(ri) { reminders[ri].enabled = !reminders[ri].enabled; save(); render(); }
+function addAlarm(ri) { reminders[ri].alarms.push({h:8,m:0,ap:'AM'}); save(); render(); }
+function delAlarm(ri,ai) { if(reminders[ri].alarms.length>1){ reminders[ri].alarms.splice(ai,1); save(); render(); } }
+function setAP(ri,ai,ap) { reminders[ri].alarms[ai].ap=ap; save(); render(); }
+function setH(ri,ai,v) { let n=parseInt(v)||1; if(n<1)n=1; if(n>12)n=12; reminders[ri].alarms[ai].h=n; }
+function setM(ri,ai,v) { let n=parseInt(v); if(isNaN(n))n=0; if(n<0)n=0; if(n>59)n=59; reminders[ri].alarms[ai].m=n; }
+function fixH(ri,ai,el) { let n=parseInt(el.value)||1; if(n<1)n=1; if(n>12)n=12; reminders[ri].alarms[ai].h=n; el.value=pad(n); save(); render(); }
+function fixM(ri,ai,el) { let n=parseInt(el.value); if(isNaN(n))n=0; if(n<0)n=0; if(n>59)n=59; reminders[ri].alarms[ai].m=n; el.value=pad(n); save(); render(); }
+
+render();
+</script>
+</body>
+</html>
