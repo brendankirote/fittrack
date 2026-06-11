@@ -15,16 +15,80 @@ var remData = (function(){
   catch(e) { return REM_DEFAULTS; }
 })();
 
-function remSave() { localStorage.setItem(REM_KEY, JSON.stringify(remData)); }
+function remSave() {
+  localStorage.setItem(REM_KEY, JSON.stringify(remData));
+  remScheduleNotifications(); // reschedule every time alarms change
+}
 function remPad(n) { return String(n).padStart(2,'0'); }
 function remFmt(a) { return remPad(a.h) + ':' + remPad(a.m) + ' ' + a.ap; }
 
+// ══════════════════════ CONVERT TO 24HR ══════════════════════
+function remTo24(h, m, ap) {
+  var h24 = parseInt(h);
+  if (ap === 'AM' && h24 === 12) h24 = 0;
+  if (ap === 'PM' && h24 !== 12) h24 += 12;
+  return { hour24: h24, minute: parseInt(m) };
+}
+
+// ══════════════════════ SERVICE WORKER + NOTIFICATIONS ══════════════════════
+var remSWReady = false;
+
+function remInitNotifications(callback) {
+  if (!('serviceWorker' in navigator) || !('Notification' in window)) {
+    console.log('Notifications not supported in this browser');
+    if (callback) callback(false);
+    return;
+  }
+
+  Notification.requestPermission().then(function(permission) {
+    if (permission !== 'granted') {
+      if (callback) callback(false);
+      return;
+    }
+
+    navigator.serviceWorker.register('/sw.js').then(function(reg) {
+      remSWReady = true;
+      console.log('FitTrack SW registered');
+      if (callback) callback(true);
+      remScheduleNotifications();
+    }).catch(function(err) {
+      console.log('SW registration failed:', err);
+      if (callback) callback(false);
+    });
+  });
+}
+
+function remScheduleNotifications() {
+  if (!remSWReady) return;
+
+  navigator.serviceWorker.ready.then(function(reg) {
+    if (!reg.active) return;
+
+    // Build list of all enabled alarms
+    var alarms = [];
+    remData.forEach(function(r) {
+      if (!r.enabled) return;
+      r.alarms.forEach(function(a) {
+        var t = remTo24(a.h, a.m, a.ap);
+        alarms.push({
+          id: r.id + '_' + t.hour24 + '_' + t.minute,
+          hour24: t.hour24,
+          minute: t.minute,
+          message: r.icon + ' ' + r.name + ' reminder — time to ' + r.name.toLowerCase() + '!'
+        });
+      });
+    });
+
+    reg.active.postMessage({ type: 'SCHEDULE_ALARMS', alarms: alarms });
+  });
+}
+
+// ══════════════════════ RENDER PANEL ══════════════════════
 function remRender() {
   var panel = document.getElementById('rem-panel');
   if (!panel) return;
 
   panel.innerHTML =
-    // Styles (injected once inside panel)
     '<style>' +
     '.rem-topbar{display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px}' +
     '.rem-badge{display:flex;align-items:center;gap:5px;background:rgba(0,200,140,.15);border-radius:20px;padding:3px 10px}' +
@@ -57,16 +121,21 @@ function remRender() {
     '.rem-tag{background:rgba(0,200,140,.08);border:1px solid rgba(0,200,140,.2);border-radius:5px;font-size:10px;color:var(--gb);padding:2px 7px}' +
     '.rem-off{font-size:11px;color:var(--tm);padding:7px 12px 10px;font-style:italic}' +
     '.rem-clock{font-size:11px;color:var(--tm);text-align:center;margin-bottom:10px}' +
+    '.rem-notif-btn{width:100%;background:rgba(0,200,140,.08);border:1px solid rgba(0,200,140,.2);border-radius:var(--rs);padding:10px;color:var(--gb);font-size:12px;font-weight:600;font-family:DM Sans,sans-serif;cursor:pointer;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:7px}' +
+    '.rem-notif-btn.granted{background:rgba(0,200,140,.15);color:var(--gb)}' +
+    '.rem-notif-btn.denied{background:rgba(255,107,107,.08);border-color:rgba(255,107,107,.2);color:var(--rd)}' +
     '</style>' +
 
-    // Header
     '<div class="rem-topbar">' +
       '<span style="font-size:12px;font-weight:700;color:var(--tm);text-transform:uppercase;letter-spacing:.5px">Reminders</span>' +
       '<div class="rem-badge"><span class="rem-dot"></span><span style="font-size:11px;color:var(--gb);font-weight:600">Running</span></div>' +
     '</div>' +
+
+    // Notification permission button
+    '<div id="rem-notif-wrap"></div>' +
+
     '<div class="rem-clock" id="rem-kat-clock"></div>' +
 
-    // Cards
     remData.map(function(r, ri) {
       return '<div class="rem-card">' +
         '<div class="rem-hdr">' +
@@ -111,10 +180,56 @@ function remRender() {
       '</div>';
     }).join('');
 
-  // Start Nairobi clock inside panel
   remStartClock();
+  remUpdateNotifBtn();
 }
 
+// ══════════════════════ NOTIFICATION BUTTON ══════════════════════
+function remUpdateNotifBtn() {
+  var wrap = document.getElementById('rem-notif-wrap');
+  if (!wrap) return;
+
+  if (!('Notification' in window)) {
+    wrap.innerHTML = '<p style="font-size:11px;color:var(--tm);margin-bottom:8px">⚠️ Notifications not supported in this browser.</p>';
+    return;
+  }
+
+  var perm = Notification.permission;
+
+  if (perm === 'granted') {
+    wrap.innerHTML = '<button class="rem-notif-btn granted" onclick="remTestNotif()">🔔 Notifications ON — tap to test</button>';
+  } else if (perm === 'denied') {
+    wrap.innerHTML = '<div style="background:rgba(255,107,107,.08);border:1px solid rgba(255,107,107,.2);border-radius:var(--rs);padding:10px;margin-bottom:10px;font-size:11px;color:var(--rd)">🔕 Notifications blocked. Go to your browser settings → Site settings → Notifications → allow fittrack-fzgy.onrender.com</div>';
+  } else {
+    wrap.innerHTML = '<button class="rem-notif-btn" onclick="remEnableNotifs()">🔔 Enable Notifications to get alarms</button>';
+  }
+}
+
+function remEnableNotifs() {
+  remInitNotifications(function(granted) {
+    remUpdateNotifBtn();
+    if (granted) {
+      toast('✅ Notifications enabled! Alarms will fire even when app is closed.');
+    } else {
+      toast('❌ Permission denied — enable in browser settings');
+    }
+  });
+}
+
+function remTestNotif() {
+  if (Notification.permission !== 'granted') return;
+  navigator.serviceWorker.ready.then(function(reg) {
+    reg.showNotification('FitTrack Test 🏃', {
+      body: '✅ Notifications are working! Your alarms will fire on time.',
+      icon: '/icon.png',
+      vibrate: [200, 100, 200],
+      tag: 'test'
+    });
+    toast('Test notification sent!');
+  });
+}
+
+// ══════════════════════ CLOCK ══════════════════════
 var _remClockId = null;
 function remStartClock() {
   clearInterval(_remClockId);
@@ -130,7 +245,7 @@ function remStartClock() {
   _remClockId = setInterval(tick, 1000);
 }
 
-// Global handlers called from inline HTML
+// ══════════════════════ ALARM CONTROLS ══════════════════════
 window.remToggle = function(ri) { remData[ri].enabled = !remData[ri].enabled; remSave(); remRender(); };
 window.remAdd    = function(ri) { remData[ri].alarms.push({h:8,m:0,ap:'AM'}); remSave(); remRender(); };
 window.remDel    = function(ri,ai) { if(remData[ri].alarms.length>1){ remData[ri].alarms.splice(ai,1); remSave(); remRender(); }};
@@ -140,15 +255,24 @@ window.remSetM   = function(ri,ai,v) { var n=parseInt(v); if(isNaN(n))n=0; if(n<
 window.remFixH   = function(ri,ai,el){ var n=parseInt(el.value)||1; if(n<1)n=1; if(n>12)n=12; remData[ri].alarms[ai].h=n; el.value=remPad(n); remSave(); remRender(); };
 window.remFixM   = function(ri,ai,el){ var n=parseInt(el.value); if(isNaN(n))n=0; if(n<0)n=0; if(n>59)n=59; remData[ri].alarms[ai].m=n; el.value=remPad(n); remSave(); remRender(); };
 
-// Auto-render when Profile tab is opened — hook into the existing goTo function
+// ══════════════════════ HOOK INTO APP ══════════════════════
 var _origGoTo = window.goTo;
 window.goTo = function(page) {
   _origGoTo(page);
   if (page === 'profile') setTimeout(remRender, 50);
 };
 
-// Also render immediately if profile is already visible on load
+// Init on load
 document.addEventListener('DOMContentLoaded', function() {
+  // Register SW in background immediately (so alarms work even before visiting profile)
+  if ('serviceWorker' in navigator && Notification.permission === 'granted') {
+    navigator.serviceWorker.register('/sw.js').then(function(reg) {
+      remSWReady = true;
+      remScheduleNotifications();
+    });
+  }
+
+  // Render if profile already visible
   setTimeout(function() {
     if (document.getElementById('pg-profile') &&
         document.getElementById('pg-profile').classList.contains('on')) {
